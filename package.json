@@ -1,0 +1,105 @@
+{
+  "name": "consentbar",
+  "version": "1.0.0",
+  "description": "Consent banner and preferences panel for India's DPDP Act and GDPR-style consent. Consent per purpose, easy withdrawal, English and the 22 Indian languages. No dependencies.",
+  "keywords": [
+    "dpdp",
+    "dpdpa",
+    "dpdp-act",
+    "india",
+    "consent",
+    "consent-banner",
+    "consent-management",
+    "cookie-consent",
+    "cookie-banner",
+    "gdpr",
+    "privacy",
+    "i18n",
+    "indian-languages",
+    "rtl",
+    "accessibility",
+    "vanilla-js"
+  ],
+  "license": "MIT",
+  "author": "CK Giri <ckgdev@gmail.com>",
+  "funding": "https://github.com/ckgiri/consentbar?sponsor=1",
+  "homepage": "https://github.com/ckgiri/consentbar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ckgiri/consentbar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ckgiri/consentbar/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/consentbar.global.js",
+  "jsdelivr": "./dist/consentbar.global.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      },
+      "require": {
+        "types": "./dist/core.d.cts",
+        "default": "./dist/core.cjs"
+      }
+    },
+    "./languages": {
+      "import": {
+        "types": "./dist/languages/index.d.ts",
+        "default": "./dist/languages/index.js"
+      },
+      "require": {
+        "types": "./dist/languages/index.d.cts",
+        "default": "./dist/languages/index.cjs"
+      }
+    },
+    "./languages/*": {
+      "import": {
+        "types": "./dist/languages/*.d.ts",
+        "default": "./dist/languages/*.js"
+      },
+      "require": {
+        "types": "./dist/languages/*.d.cts",
+        "default": "./dist/languages/*.cjs"
+      }
+    },
+    "./consentbar.global.js": "./dist/consentbar.global.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "happy-dom": "^15.11.7",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
