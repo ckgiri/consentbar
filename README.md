@@ -1,18 +1,25 @@
 # consentbar
 
-A consent banner and preferences panel for India's DPDP Act, with consent per purpose, easy withdrawal and 23 languages.
+A consent banner for websites in India. Users choose what you may use their data for, and can change their mind at any time. 23 languages.
 
 [![npm version](https://img.shields.io/npm/v/consentbar.svg)](https://www.npmjs.com/package/consentbar) [![bundle size](https://img.shields.io/bundlephobia/minzip/consentbar)](https://bundlephobia.com/package/consentbar) [![license](https://img.shields.io/npm/l/consentbar.svg)](LICENSE)
 
-`consentbar` shows a banner that asks users for consent, and a panel where they can choose each purpose one by one. It is built for India's Digital Personal Data Protection (DPDP) Act, 2023 and the DPDP Rules, 2025: consent is asked per purpose, the notice can be shown in English or any of the 22 languages of the Eighth Schedule, and withdrawing consent is as easy as giving it. It also works for GDPR-style cookie consent. It helps you meet DPDP consent requirements, but it does not make your site compliant by itself. This README is not legal advice.
+`consentbar` adds two things to your website:
+
+1. A **banner** that asks the user for consent.
+2. A **preferences panel** where the user turns each purpose on or off.
+
+It is made for India's data protection law: the **Digital Personal Data Protection (DPDP) Act, 2023** and the **DPDP Rules, 2025**. It also works for European-style (GDPR) cookie consent.
+
+> **Important:** consentbar helps you follow the DPDP consent rules. It does not make your website legally compliant on its own. This page is not legal advice.
 
 ## Screenshots
 
-The banner, with "Accept all", "Reject all" and "Choose" shown as equal buttons:
+The banner. "Accept all", "Reject all" and "Choose" are the same size, so saying no is as easy as saying yes:
 
 ![consentbar banner in English on a desktop screen](https://raw.githubusercontent.com/ckgiri/consentbar/main/docs/screenshots/banner-english-desktop.png)
 
-The preferences panel, with one switch per purpose, the data each purpose uses and the notice details:
+The preferences panel. Each purpose has its own switch. The panel also shows your company name and contact details:
 
 <img src="https://raw.githubusercontent.com/ckgiri/consentbar/main/docs/screenshots/preferences-english-desktop.png" alt="consentbar preferences panel in English" width="480">
 
@@ -25,23 +32,27 @@ On a phone, in Hindi, and in Urdu with the dark theme. Urdu, Kashmiri and Sindhi
 
 ## Features
 
-- **Consent per purpose**: one switch per purpose, with a title, a description and the data it uses. Switches start off.
-- **Reject is as easy as accept**: "Accept all", "Reject all" and "Choose" are three buttons of the same size and style.
-- **Easy withdrawal**: a small "Privacy choices" button stays on the page, so the preferences panel is always one click away.
-- **DPDP notice details**: the panel shows your organisation name, privacy policy, grievance contact, how to withdraw, and a link to complain to the Data Protection Board.
-- **23 languages**: English and the 22 languages of the Eighth Schedule, each listed by its own name. Urdu, Kashmiri and Sindhi are shown right to left. Import only the languages you need.
-- **Asks again** when your notice version changes, when you add a purpose, or after 365 days.
-- **Consent records**: every choice creates a record (ideas from ISO/IEC TS 27560). The last 50 are kept in the browser, and each can be sent to your server.
-- **Blocks scripts and iframes** until their purpose has consent: `<script type="text/plain" data-consent="analytics">`.
-- **Accessible**: real switches, a focus-trapped dialog, `Escape` to close, visible focus rings, WCAG AA colours in light and dark, reduced motion. Works at 320 pixels wide.
-- **Style isolation**: renders in a Shadow DOM, so your site CSS cannot break it. No external fonts, no network requests unless you set `recordEndpoint`.
-- **Works everywhere**: plain HTML, WordPress, React, Next.js, Vue. Zero dependencies, ESM and CommonJS, TypeScript types, and a script-tag build for CDNs. About 19 KB gzipped with all languages, about 9 KB with `consentbar/core` and English only.
+- **One switch per purpose.** A purpose is one reason you use personal data, such as "Analytics" or "Marketing". All switches start off.
+- **Saying no is easy.** "Accept all", "Reject all" and "Choose" look the same.
+- **Users can change their mind.** A small "Privacy choices" button stays on the page. One click opens the panel again.
+- **Your contact details.** The panel shows your company name, privacy policy, a contact for complaints, and a link to the Data Protection Board.
+- **23 languages.** English and the 22 languages of the Eighth Schedule of the Constitution. Users pick their language from a list.
+- **Asks again when needed.** When you change your notice, add a purpose, or after one year.
+- **Keeps a record of every choice.** You can send each record to your server as proof.
+- **Blocks tracking scripts** (like Google Analytics) until the user agrees.
+- **Accessible.** Works with a keyboard and screen readers. Good colour contrast in light and dark mode. Works on small phones.
+- **Your site's CSS cannot break it.** It is drawn in its own separate area of the page.
+- **Works everywhere.** Plain HTML, WordPress, React, Next.js and Vue. No other packages needed. About 19 KB (compressed) with all languages, or about 9 KB with English only.
 
 ## Installation
+
+If your project uses npm:
 
 ```sh
 npm install consentbar
 ```
+
+Or with another package manager:
 
 ```sh
 pnpm add consentbar
@@ -49,7 +60,7 @@ yarn add consentbar
 bun add consentbar
 ```
 
-Or load it from a CDN with one `<script>` tag. It defines `window.ConsentBar`:
+No build tools? Add one `<script>` tag instead (see [Use it with WordPress or plain HTML](#use-it-with-wordpress-or-plain-html)):
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/consentbar@1/dist/consentbar.global.js"></script>
@@ -59,7 +70,13 @@ Or load it from a CDN with one `<script>` tag. It defines `window.ConsentBar`:
 
 ## Quick start
 
-With a bundler:
+### Set it up in 4 steps
+
+**Step 1. List your purposes.** Write down each reason you use personal data. Mark the ones your site cannot work without as `required`.
+
+**Step 2. Add your contact details.** Your company name, privacy policy link and a contact email for complaints.
+
+**Step 3. Create the bar.**
 
 ```js
 import { createConsentBar } from 'consentbar'
@@ -81,7 +98,15 @@ bar.hasConsent('analytics')   // => false until the user agrees
 bar.on('change', ({ consent }) => console.log(consent.purposes))
 ```
 
-With a script tag:
+**Step 4. Block your tracking scripts until the user agrees.** Change `type` to `text/plain` and add `data-consent` with the purpose id:
+
+```html
+<script type="text/plain" data-consent="analytics" src="https://www.googletagmanager.com/gtag/js?id=G-XXXX" async></script>
+```
+
+That's it. The banner shows the first time someone visits. After they choose, it hides and the small "Privacy choices" button appears.
+
+### Without a build tool
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/consentbar@1/dist/consentbar.global.js"></script>
@@ -99,8 +124,6 @@ With a script tag:
   })
 </script>
 ```
-
-The banner appears when the user has not made a choice yet. After a choice, it hides and the "Privacy choices" button appears.
 
 ## Table of contents
 
@@ -129,7 +152,7 @@ The banner appears when the user has not made a choice yet. After a choice, it h
 
 ### Define your purposes
 
-A purpose is one reason for which you use personal data. Ask for consent per purpose, not per cookie.
+A **purpose** is one reason you use personal data. Ask for consent for each purpose, not for each cookie.
 
 ```js
 const bar = createConsentBar({
@@ -153,36 +176,40 @@ const bar = createConsentBar({
 })
 ```
 
-- `id` is used in `hasConsent()`, in `data-consent` attributes and in records. Use letters, digits, `_` and `-`.
-- `title`, `description` and `dataItems` can be one value, or one value per language code. A missing language falls back to English, then to the first value.
-- `required: true` is for purposes the service cannot work without. Such a purpose is shown as "Always on" and always returns `true` from `hasConsent()`. Under the DPDP Act, processing that does not need consent is a "legitimate use". Decide this with your legal adviser.
-- Optional purposes are off until the user turns them on. There are no pre-ticked boxes.
+What each field means:
+
+- **`id`**: a short name you use in your code, for example in `hasConsent('analytics')`. Use only letters, numbers, `_` and `-`.
+- **`title`** and **`description`**: what the user reads. Write one text, or one text per language (like `{ en: '...', hi: '...' }`). If a language is missing, English is used.
+- **`dataItems`**: the kinds of personal data this purpose uses, like "Email address".
+- **`required: true`**: for things your site cannot work without, such as login. The user sees "Always on" and cannot switch it off. Ask your legal adviser which purposes can be required.
+
+Purposes that are not required stay **off** until the user turns them on.
 
 ### Show your notice details
 
-A DPDP notice must say how to withdraw consent, how to raise a grievance and how to complain to the Data Protection Board. Pass these in `notice`. The preferences panel shows them under "About this notice":
+The DPDP Act says users must know how to withdraw consent, who to contact with a complaint, and how to complain to the Data Protection Board. Add these details in `notice`. They appear in the panel under "About this notice":
 
 ```js
 notice: {
-  fiduciaryName: 'Example Pvt Ltd',              // your organisation
+  fiduciaryName: 'Example Pvt Ltd',              // your company name
   privacyPolicyUrl: 'https://example.in/privacy',
-  contactEmail: 'grievance@example.in',          // grievance officer or DPO (or an https:// form link)
+  contactEmail: 'grievance@example.in',          // who handles complaints (or a link to a form)
   boardComplaintUrl: 'https://www.dpb.gov.in/',  // optional
 }
 ```
 
-The panel also shows a short text on how to withdraw consent, and your notice `version`.
+"Fiduciary" is the word the law uses for the company that collects the data. That is you.
 
 ### Choose languages
 
-All 23 languages are built in. The first language is picked in this order:
+All 23 languages are included. consentbar picks the first language in this order:
 
-1. The language the user chose earlier (saved with their choice).
-2. The `language` option.
-3. The browser language (`navigator.languages`), for example `hi-IN` becomes `hi`.
+1. The language the user chose before.
+2. The `language` you set.
+3. The browser's language. For example, `hi-IN` becomes Hindi.
 4. English.
 
-Offer only some languages in the switcher:
+To show only some languages in the list:
 
 ```js
 createConsentBar({ ...config, languages: ['en', 'hi', 'ta', 'ur'] })
@@ -203,9 +230,9 @@ createConsentBar({ ...config, languages: ['en', 'hi', 'ta', 'ur'] })
 | `mai` | Maithili | मैथिली | `te` | Telugu | తెలుగు |
 | | | | `ur` | Urdu (right to left) | اردو |
 
-The interface sets the `lang` and `dir` attributes. For Urdu, Kashmiri and Sindhi the whole layout flips to right to left.
+For Urdu, Kashmiri and Sindhi, the whole layout flips to read right to left.
 
-**Import only the languages you need.** `consentbar` includes all languages. `consentbar/core` includes only English, and you add the others yourself. This makes the bundle about half the size:
+**Make it smaller.** If you only need a few languages, import from `consentbar/core`. It has English only, and you add the languages you want. This cuts the size about in half:
 
 ```js
 import { createConsentBar } from 'consentbar/core'
@@ -215,7 +242,7 @@ import { ta } from 'consentbar/languages/ta'
 createConsentBar({ ...config, languages: ['en', hi, ta] })
 ```
 
-**Change any text.** Use `texts` with a language code. Texts you leave out stay as they are:
+**Change any text.** Use `texts` and a language code. Texts you don't change stay the same:
 
 ```js
 createConsentBar({
@@ -227,7 +254,7 @@ createConsentBar({
 })
 ```
 
-**Add a language.** Pass an object. Missing texts fall back to English:
+**Add another language.** Missing texts use English:
 
 ```js
 createConsentBar({
@@ -236,17 +263,22 @@ createConsentBar({
 })
 ```
 
-The text keys are listed in [ConsentBarTexts](#languages-and-texts).
+All text names are listed in [Languages and texts](#languages-and-texts).
 
 ### Load scripts only after consent
 
-Change the `type` of a script to `text/plain` and add `data-consent` with the purpose id. The browser does not run it. consentbar turns it into a real script when that purpose has consent, on page load and whenever consent changes:
+Tracking scripts should not run until the user agrees. To block one:
+
+1. Change `type` to `text/plain`. The browser will not run it.
+2. Add `data-consent` with the purpose id.
+
+consentbar runs the script as soon as the user agrees to that purpose.
 
 ```html
-<!-- External script -->
+<!-- Script from another site -->
 <script type="text/plain" data-consent="analytics" src="https://www.googletagmanager.com/gtag/js?id=G-XXXX" async></script>
 
-<!-- Inline script -->
+<!-- Script written in the page -->
 <script type="text/plain" data-consent="analytics">
   window.dataLayer = window.dataLayer || []
   function gtag() { dataLayer.push(arguments) }
@@ -257,16 +289,16 @@ Change the `type` of a script to `text/plain` and add `data-consent` with the pu
 <!-- A module script: put the real type in data-type -->
 <script type="text/plain" data-type="module" data-consent="marketing" src="/js/offers.js"></script>
 
-<!-- Needs two purposes -->
+<!-- Needs consent for two purposes -->
 <script type="text/plain" data-consent="analytics marketing" src="/js/ads.js"></script>
 
-<!-- Iframe: use data-src instead of src -->
+<!-- Embedded video or map: use data-src instead of src -->
 <iframe data-consent="marketing" data-src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Video"></iframe>
 ```
 
-Other attributes, like `id`, `async` and `nonce`, are kept. A script runs only once. To turn this off, set `gateScripts: false`.
+Other attributes, like `id`, `async` and `nonce`, are kept. Each script runs only once. To turn this feature off, set `gateScripts: false`.
 
-A script that already ran cannot be stopped when consent is withdrawn. If that matters, reload the page or use the script's own opt-out:
+**Note:** once a script has run, it cannot be stopped. If the user later says no, reload the page:
 
 ```js
 bar.on('withdraw', ({ purposes }) => {
@@ -276,27 +308,27 @@ bar.on('withdraw', ({ purposes }) => {
 
 ### Let users withdraw consent
 
-Withdrawal must be as easy as giving consent. consentbar helps in three ways:
+To **withdraw** consent means to take back a "yes". The law says this must be as easy as saying yes. consentbar gives users three ways:
 
-- The floating "Privacy choices" button opens the panel with one click. In the panel, "Reject all" withdraws everything.
-- You can open the panel from your own link, for example in your footer:
+- **The "Privacy choices" button** stays in the corner of the page. One click opens the panel. "Reject all" takes back everything.
+- **Your own link**, for example in your footer:
 
   ```html
   <a href="#" onclick="bar.openPreferences(); return false">Privacy choices</a>
   ```
 
-- You can withdraw from code, for example from an account settings page:
+- **From your code**, for example on an account settings page:
 
   ```js
   bar.withdraw('marketing')   // one purpose
   bar.withdraw()              // every purpose that is not required
   ```
 
-Each withdrawal creates a record with `action: 'withdrawn'` and fires the `withdraw` event. Move the floating button with `floatingButton: 'right'`, or hide it with `floatingButton: false` if you show your own link on every page.
+Each withdrawal is saved as a record and fires the `withdraw` event. To move the button to the right, set `floatingButton: 'right'`. To hide it, set `floatingButton: false`, but then show your own link on every page.
 
 ### Ask again when your notice changes
 
-Set `version` to the version of your notice. When you change it, every user sees the banner again, and their old choice no longer counts:
+Give your notice a `version`. When you change the version, everyone sees the banner again:
 
 ```js
 createConsentBar({ ...config, version: '2026-11' })
@@ -304,14 +336,14 @@ createConsentBar({ ...config, version: '2026-11' })
 
 Users are also asked again:
 
-- after `expiresAfterDays` (default 365),
+- after one year (change this with `expiresAfterDays`),
 - when you add a new purpose that is not required.
 
-Until they choose again, `hasConsent()` returns `false` for every purpose that is not required.
+Until they choose again, `hasConsent()` returns `false` for purposes that are not required.
 
 ### Save consent records on your server
 
-Every choice creates a record:
+Each time a user makes a choice, consentbar creates a **record**:
 
 ```js
 {
@@ -325,13 +357,15 @@ Every choice creates a record:
 }
 ```
 
-The browser keeps the last 50 records. Read them with `getRecords()` or `exportRecords()` (a JSON string). These copies live in the user's browser and can be deleted by the user, so they are not enough as proof. To keep proof, set `recordEndpoint`. Each record is sent as a JSON `POST` with `navigator.sendBeacon()`, or with `fetch()` and `keepalive` when that fails:
+The browser keeps the last 50 records. You can read them with `getRecords()`, or as JSON text with `exportRecords()`.
+
+**The browser copy is not enough as proof**, because users can delete it. To keep proof, set `recordEndpoint` to a URL on your server. consentbar sends each record there:
 
 ```js
 createConsentBar({ ...config, recordEndpoint: '/api/consent-records' })
 ```
 
-A small Express handler:
+Example server code with Express:
 
 ```js
 app.post('/api/consent-records', express.json(), async (req, res) => {
@@ -341,22 +375,22 @@ app.post('/api/consent-records', express.json(), async (req, res) => {
 })
 ```
 
-The record has no user id. If you want to link it to a signed-in user, do it on the server from the session cookie. For an endpoint on another domain, allow it with CORS.
+Records do not include a user id. If you want to link a record to a signed-in user, do it on your server using their session. If your server is on another domain, allow it with CORS.
 
 ### React to changes
 
 ```js
 bar.on('consent', ({ consent, record }) => {
-  // every saved choice
+  // runs after every saved choice
 })
 bar.on('change', ({ consent, changed }) => {
   if (changed.includes('analytics') && consent.purposes.analytics) startAnalytics()
 })
 const off = bar.on('withdraw', ({ purposes }) => console.log('withdrawn:', purposes))
-off()   // remove the listener
+off()   // stop listening
 ```
 
-Code that cannot import the module can listen on `document`:
+Code that cannot import consentbar can listen on `document`:
 
 ```js
 document.addEventListener('consentbar:change', (event) => {
@@ -366,7 +400,7 @@ document.addEventListener('consentbar:change', (event) => {
 
 ### Use it with React or Next.js
 
-Create the bar once, in the browser. In Next.js App Router, put it in a client component and add it to your root layout:
+Create the bar once, in the browser. In Next.js (App Router), put it in a client component and add that component to your root layout:
 
 ```jsx
 'use client'
@@ -389,11 +423,11 @@ export function ConsentBar() {
 }
 ```
 
-Importing consentbar on the server is safe: it does not touch `window` or `document`. Calling `createConsentBar()` on the server throws an error that says so. Call it in `useEffect()` (React), `onMounted()` (Vue) or another browser-only place.
+You can import consentbar in server code, but you must call `createConsentBar()` in the browser. On the server it throws an error. Call it inside `useEffect()` in React, or `onMounted()` in Vue.
 
 ### Use it with WordPress or plain HTML
 
-Add the script-tag build to your theme, for example in `header.php` or with a plugin that inserts code into `<head>`:
+Add this to the `<head>` of your site. In WordPress, put it in your theme's `header.php`, or use a plugin that adds code to the header:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/consentbar@1/dist/consentbar.global.js"></script>
@@ -412,7 +446,9 @@ Add the script-tag build to your theme, for example in `header.php` or with a pl
 </script>
 ```
 
-It can run in `<head>`: the interface is added when `<body>` is ready. Then change your tracking scripts to `type="text/plain" data-consent="analytics"` as shown in [Load scripts only after consent](#load-scripts-only-after-consent). For production, pin an exact version in the URL, for example `consentbar@1.0.0`.
+Then block your tracking scripts as shown in [Load scripts only after consent](#load-scripts-only-after-consent).
+
+**Tip:** on a live site, use an exact version in the link, like `consentbar@1.0.0`, so updates never surprise you.
 
 `window.ConsentBar` has `init()`, `createConsentBar()`, `consentChecker()` and `allLanguages`.
 
@@ -422,7 +458,7 @@ It can run in `<head>`: the interface is added when `<body>` is ready. Then chan
 createConsentBar({
   ...config,
   position: 'bottom',    // 'bottom' | 'top' | 'center'
-  theme: 'auto',         // 'light' | 'dark' | 'auto' (follows the system)
+  theme: 'auto',         // 'light' | 'dark' | 'auto' (follows the user's device)
   cssVars: {
     '--consentbar-accent': '#0f766e',
     '--consentbar-radius': '6px',
@@ -431,7 +467,7 @@ createConsentBar({
 })
 ```
 
-You can also set the variables in your own CSS. They pass into the Shadow DOM:
+You can also set the same values in your own CSS file:
 
 ```css
 #consentbar { --consentbar-accent: #0f766e; }
@@ -442,27 +478,27 @@ You can also set the variables in your own CSS. They pass into the Shadow DOM:
 
 | Variable | Light default | Dark default | Used for |
 |---|---|---|---|
-| `--consentbar-bg` | `#ffffff` | `#1c1c1f` | Background, switch knob |
+| `--consentbar-bg` | `#ffffff` | `#1c1c1f` | Background |
 | `--consentbar-text` | `#1a1a1a` | `#f2f2f2` | Text |
 | `--consentbar-muted` | `#474747` | `#c8c8cc` | Descriptions and labels |
 | `--consentbar-accent` | `#1d4ed8` | `#8ab4ff` | Buttons, switches that are on |
-| `--consentbar-accent-text` | `#ffffff` | `#0b1a33` | Button text |
-| `--consentbar-link` | `#1d4ed8` | `#8ab4ff` | Links, floating button icon |
+| `--consentbar-accent-text` | `#ffffff` | `#0b1a33` | Text on buttons |
+| `--consentbar-link` | `#1d4ed8` | `#8ab4ff` | Links, the "Privacy choices" icon |
 | `--consentbar-border` | `#767676` | `#8e8e93` | Borders |
 | `--consentbar-divider` | `#d4d4d8` | `#3a3a40` | Lines between sections |
-| `--consentbar-surface` | `#f5f5f7` | `#26262b` | Purpose cards |
+| `--consentbar-surface` | `#f5f5f7` | `#26262b` | Purpose boxes |
 | `--consentbar-switch-off` | `#6b6b70` | `#8e8e93` | Switches that are off |
-| `--consentbar-focus` | `#1a1a1a` | `#f2f2f2` | Focus ring |
-| `--consentbar-radius` | `12px` | `12px` | Corner radius |
-| `--consentbar-font` | system fonts | system fonts | Font family |
-| `--consentbar-font-size` | `15px` | `15px` | Base font size |
-| `--consentbar-z-index` | `2147483000` | `2147483000` | Stacking order |
+| `--consentbar-focus` | `#1a1a1a` | `#f2f2f2` | Keyboard focus outline |
+| `--consentbar-radius` | `12px` | `12px` | Rounded corners |
+| `--consentbar-font` | system fonts | system fonts | Font |
+| `--consentbar-font-size` | `15px` | `15px` | Text size |
+| `--consentbar-z-index` | `2147483000` | `2147483000` | Keeps the bar on top of other content |
 
-The defaults meet WCAG AA contrast. If you change colours, check the contrast again. A variable you set applies to both themes. The host element is `#consentbar`.
+The default colours are easy to read for everyone. If you change them, check that text is still easy to read. A value you set applies to both light and dark mode.
 
 ### Use it with crumbjar
 
-[crumbjar](https://www.npmjs.com/package/crumbjar) can refuse to write cookies whose purpose has no consent. Connect the two with `consentChecker()`:
+[crumbjar](https://www.npmjs.com/package/crumbjar) is a cookie library that can refuse to save a cookie until the user agrees. Connect the two like this:
 
 ```js
 import { createConsentBar, consentChecker } from 'consentbar'
@@ -474,7 +510,7 @@ setConsentChecker(consentChecker(bar))
 setCookie('_ga', 'GA1.1.123', { purpose: 'analytics' })   // => false until the user agrees
 ```
 
-`consentChecker(bar)` returns `(purpose) => boolean`. Any library that takes a function like that works the same way.
+`consentChecker(bar)` gives you a function that answers "is this purpose allowed?" with `true` or `false`. Any library that accepts such a function works the same way.
 
 ## API
 
@@ -484,91 +520,93 @@ setCookie('_ga', 'GA1.1.123', { purpose: 'analytics' })   // => false until the 
 function createConsentBar(config: ConsentBarConfig): ConsentBarController
 ```
 
-Creates the banner and panel, adds them to the page and returns a controller. Throws a `TypeError` for an invalid config, and an `Error` when called on the server. `consentbar/core` exports the same function with only English built in.
+Adds the banner and panel to the page and returns a **controller** (an object with methods, listed below). It throws an error if the config is wrong, or if you call it on the server. `consentbar/core` has the same function with English only.
 
-| Option | Type | Default | Description |
+| Option | Type | Default | What it does |
 |---|---|---|---|
-| `purposes` | `Purpose[]` | required | The purposes you ask consent for. See [Purpose](#purpose). |
-| `notice` | `NoticeDetails` | required | Your notice details. See [NoticeDetails](#noticedetails). |
-| `version` | `string \| number` | `'1'` | Version of your notice. When it changes, users are asked again. |
-| `expiresAfterDays` | `number` | `365` | Days until a choice expires and users are asked again. Also the cookie lifetime. |
-| `language` | `string` | browser language, then `'en'` | The first interface language. A language the user picked earlier wins. |
-| `languages` | `(string \| ConsentBarLanguage \| ConsentBarLanguageInput)[]` | all built-in | Languages offered in the switcher. The switcher is hidden when there is only one. |
-| `texts` | `Record<string, Partial<ConsentBarTexts>>` | none | Your own texts per language code. |
-| `storage` | `'cookie' \| 'localStorage'` | `'cookie'` | Where the choice is kept. The cookie uses `Path=/`, `SameSite=Lax`, and `Secure` on HTTPS. |
-| `cookieName` | `string` | `'consentbar'` | Name of the cookie or localStorage key. Records are kept in localStorage under `<cookieName>_records`. |
-| `cookieDomain` | `string` | not set | `Domain` of the cookie, to share the choice with subdomains. |
+| `purposes` | `Purpose[]` | required | Your purposes. See [Purpose](#purpose). |
+| `notice` | `NoticeDetails` | required | Your company and contact details. See [NoticeDetails](#noticedetails). |
+| `version` | `string \| number` | `'1'` | Your notice version. Change it to ask everyone again. |
+| `expiresAfterDays` | `number` | `365` | Days before users are asked again. |
+| `language` | `string` | browser language, then `'en'` | The first language to show. A language the user picked earlier comes first. |
+| `languages` | `(string \| ConsentBarLanguage \| ConsentBarLanguageInput)[]` | all 23 | Languages in the list. The list is hidden if there is only one. |
+| `texts` | `Record<string, Partial<ConsentBarTexts>>` | none | Your own texts, per language code. |
+| `storage` | `'cookie' \| 'localStorage'` | `'cookie'` | Where the user's choice is saved in the browser. |
+| `cookieName` | `string` | `'consentbar'` | Name used to save the choice. |
+| `cookieDomain` | `string` | not set | Set this to share the choice with your subdomains, like `.example.in`. |
 | `position` | `'bottom' \| 'top' \| 'center'` | `'bottom'` | Where the banner appears. |
-| `theme` | `'light' \| 'dark' \| 'auto'` | `'auto'` | Colour theme. `'auto'` follows the system setting. |
-| `cssVars` | `Record<string, string>` | none | CSS custom properties to set. See [Change the look](#change-the-look). |
-| `floatingButton` | `boolean \| 'left' \| 'right'` | `true` (left) | The button that reopens the panel after a choice. `false` hides it. |
-| `autoShow` | `boolean` | `true` | Show the banner when there is no valid choice. |
-| `gateScripts` | `boolean` | `true` | Activate `data-consent` scripts and iframes. |
-| `recordEndpoint` | `string` | not set | URL that receives each record as a JSON `POST`. |
-| `recordUserAgent` | `boolean` | `false` | Add the browser user agent to each record. |
-| `onConsent` | `(consent, record) => void` | none | Called after every saved choice. |
-| `mount` | `HTMLElement` | `document.body` | Element to add the interface to. |
+| `theme` | `'light' \| 'dark' \| 'auto'` | `'auto'` | Colours. `'auto'` follows the user's device. |
+| `cssVars` | `Record<string, string>` | none | Colours, font and corners. See [Change the look](#change-the-look). |
+| `floatingButton` | `boolean \| 'left' \| 'right'` | `true` (left) | The "Privacy choices" button. `false` hides it. |
+| `autoShow` | `boolean` | `true` | Show the banner automatically when the user has not chosen yet. |
+| `gateScripts` | `boolean` | `true` | Block `data-consent` scripts and iframes until consent. |
+| `recordEndpoint` | `string` | not set | Your server URL. Each record is sent there. |
+| `recordUserAgent` | `boolean` | `false` | Add the browser name and version to each record. |
+| `onConsent` | `(consent, record) => void` | none | Runs after every saved choice. |
+| `mount` | `HTMLElement` | `document.body` | Where on the page to add the bar. |
 
 #### Purpose
 
-| Field | Type | Default | Description |
+| Field | Type | Default | What it does |
 |---|---|---|---|
-| `id` | `string` | required | Stable id: letters, digits, `_` and `-`. |
-| `title` | `string \| Record<string, string>` | required | Name of the purpose, or one per language code. |
-| `description` | `string \| Record<string, string>` | required | What you do with the data and why. |
-| `required` | `boolean` | `false` | Always on. Cannot be switched off or withdrawn here. |
-| `dataItems` | `string[] \| Record<string, string[]>` | none | The personal data used for this purpose. |
+| `id` | `string` | required | Short name for your code. Letters, numbers, `_` and `-`. |
+| `title` | `string \| Record<string, string>` | required | Name the user sees. One text, or one per language. |
+| `description` | `string \| Record<string, string>` | required | What you do with the data, and why. |
+| `required` | `boolean` | `false` | Always on. The user cannot switch it off. |
+| `dataItems` | `string[] \| Record<string, string[]>` | none | The kinds of personal data used. |
 
 #### NoticeDetails
 
-| Field | Type | Default | Description |
+| Field | Type | Default | What it does |
 |---|---|---|---|
-| `fiduciaryName` | `string` | required | Name of your organisation (the Data Fiduciary). |
+| `fiduciaryName` | `string` | required | Your company name. |
 | `privacyPolicyUrl` | `string` | required | Link to your privacy policy. |
-| `contactEmail` | `string` | required | Grievance officer or DPO email. An `https://` link to a form also works. |
-| `boardComplaintUrl` | `string` | not set | Link to the Data Protection Board complaint page. Hidden when not set. |
+| `contactEmail` | `string` | required | Email for complaints and questions. A link to a form also works. |
+| `boardComplaintUrl` | `string` | not set | Link to the Data Protection Board complaint page. |
 
 ### Controller
 
-| Method | Returns | Description |
+What you can do with the `bar` that `createConsentBar()` returns:
+
+| Method | Returns | What it does |
 |---|---|---|
-| `show()` | `void` | Shows the banner. |
-| `hide()` | `void` | Hides the banner and the panel. |
-| `openPreferences()` | `void` | Opens the panel. Focus moves into it. |
-| `closePreferences()` | `void` | Closes the panel without saving. Focus returns to where it was. |
-| `getConsent()` | `ConsentSnapshot` | The current state: `{ decided, purposes, noticeVersion, timestamp, recordId, language }`. |
-| `hasConsent(purposeId)` | `boolean` | `true` when the purpose is allowed. Required purposes are always `true`. Unknown ids are `false`. |
-| `acceptAll()` | `ConsentRecord` | Allows every purpose and saves. |
-| `rejectAll()` | `ConsentRecord` | Refuses every purpose that is not required and saves. |
-| `update(choices)` | `ConsentRecord` | Changes some purposes and saves: `update({ analytics: true })`. Unknown ids throw a `TypeError`. Values for required purposes are ignored. |
-| `withdraw(purposeId?)` | `ConsentRecord` | Withdraws one purpose, or every purpose that is not required. |
-| `reset()` | `void` | Forgets the saved choice and shows the banner. Records are kept. |
-| `setLanguage(code)` | `void` | Changes the language. Throws a `TypeError` for a language that is not offered. |
+| `show()` | nothing | Shows the banner. |
+| `hide()` | nothing | Hides the banner and the panel. |
+| `openPreferences()` | nothing | Opens the panel. |
+| `closePreferences()` | nothing | Closes the panel without saving. |
+| `getConsent()` | `ConsentSnapshot` | The current choices: `{ decided, purposes, noticeVersion, timestamp, recordId, language }`. |
+| `hasConsent(purposeId)` | `boolean` | `true` if the user allowed this purpose. Required purposes are always `true`. |
+| `acceptAll()` | `ConsentRecord` | Turns every purpose on and saves. |
+| `rejectAll()` | `ConsentRecord` | Turns off every purpose that is not required, and saves. |
+| `update(choices)` | `ConsentRecord` | Changes some purposes and saves, like `update({ analytics: true })`. |
+| `withdraw(purposeId?)` | `ConsentRecord` | Takes back consent for one purpose, or for all that are not required. |
+| `reset()` | nothing | Forgets the user's choice and shows the banner again. Records are kept. |
+| `setLanguage(code)` | nothing | Changes the language. |
 | `getLanguage()` | `string` | The current language code. |
-| `on(event, listener)` | `() => void` | Listens to an event. Returns a function that removes the listener. |
-| `getRecords()` | `ConsentRecord[]` | Records kept in this browser, oldest first, at most 50. |
-| `exportRecords()` | `string` | The same records as a JSON string. |
-| `destroy()` | `void` | Removes the interface and the listeners. The saved choice stays. |
+| `on(event, listener)` | function | Listens to an event. Call the returned function to stop listening. |
+| `getRecords()` | `ConsentRecord[]` | Records saved in this browser, oldest first, at most 50. |
+| `exportRecords()` | `string` | The same records as JSON text. |
+| `destroy()` | nothing | Removes the bar from the page. The user's choice stays saved. |
 
-The action in a record depends on what happened:
+The `action` saved in each record:
 
-| Call | Action |
+| What happened | Action |
 |---|---|
 | `acceptAll()` | `'given'` |
-| `rejectAll()` | `'rejected'`, or `'withdrawn'` when something was allowed before |
-| `update()` or "Save choices" as the first choice | `'given'` when something is allowed, otherwise `'rejected'` |
-| `update()` or "Save choices" later | `'withdrawn'` when it only turns purposes off, otherwise `'updated'` |
+| `rejectAll()` | `'rejected'`, or `'withdrawn'` if something was allowed before |
+| First choice with `update()` or "Save choices" | `'given'` if anything is allowed, otherwise `'rejected'` |
+| Later change with `update()` or "Save choices" | `'withdrawn'` if it only turns things off, otherwise `'updated'` |
 | `withdraw()` | `'withdrawn'` |
 
 ### Events
 
-| Event | Payload | When |
+| Event | You receive | When |
 |---|---|---|
 | `consent` | `{ consent, record }` | After every saved choice. |
-| `change` | `{ consent, changed }` | When the state changes. `changed` lists the purpose ids whose value changed. Also fires as the DOM event `consentbar:change` on `document`, with the payload in `event.detail`. |
-| `withdraw` | `{ consent, purposes, record }` | When consent is withdrawn for the purposes in `purposes`. |
-| `show` | `{ view }` | When the banner (`'banner'`) or panel (`'preferences'`) is shown. |
-| `hide` | `{ view }` | When the banner or panel is hidden. |
+| `change` | `{ consent, changed }` | When a choice changes. `changed` lists the purpose ids that changed. Also sent as `consentbar:change` on `document`. |
+| `withdraw` | `{ consent, purposes, record }` | When the user takes back consent. |
+| `show` | `{ view }` | When the banner (`'banner'`) or panel (`'preferences'`) opens. |
+| `hide` | `{ view }` | When the banner or panel closes. |
 | `language` | `{ language, dir }` | When the language changes. |
 
 ### consentChecker(controller)
@@ -577,11 +615,11 @@ The action in a record depends on what happened:
 function consentChecker(controller: ConsentBarController): (purpose: string) => boolean
 ```
 
-Returns a function that calls `controller.hasConsent()`. See [Use it with crumbjar](#use-it-with-crumbjar).
+Gives you a function that returns `true` when a purpose is allowed. See [Use it with crumbjar](#use-it-with-crumbjar).
 
 ### Languages and texts
 
-Each language is exported by its code from `consentbar`, from `consentbar/languages`, and from its own module `consentbar/languages/<code>`. `allLanguages` lists all 23.
+Each language can be imported by its code from `consentbar`, from `consentbar/languages`, or on its own from `consentbar/languages/<code>`. `allLanguages` lists all 23.
 
 ```ts
 interface ConsentBarLanguage {
@@ -593,58 +631,58 @@ interface ConsentBarLanguage {
 }
 ```
 
-`ConsentBarTexts` has these keys (`TEXT_KEYS` lists them): `bannerTitle`, `bannerText`, `acceptAll`, `rejectAll`, `choose`, `preferencesTitle`, `preferencesText`, `save`, `close`, `alwaysOn`, `dataUsed`, `noticeTitle`, `fiduciary`, `privacyPolicy`, `withdrawHelp`, `grievance`, `board`, `language`, `privacyChoices`.
+The text names you can change with `texts` (also listed in `TEXT_KEYS`): `bannerTitle`, `bannerText`, `acceptAll`, `rejectAll`, `choose`, `preferencesTitle`, `preferencesText`, `save`, `close`, `alwaysOn`, `dataUsed`, `noticeTitle`, `fiduciary`, `privacyPolicy`, `withdrawHelp`, `grievance`, `board`, `language`, `privacyChoices`.
 
 ### Types
 
-All types are exported: `ConsentBarConfig`, `ConsentBarController`, `ConsentBarEvent`, `ConsentBarEventMap`, `ConsentSnapshot`, `ConsentRecord`, `ConsentAction`, `Purpose`, `NoticeDetails`, `LocalizedText`, `LocalizedList`, `ConsentBarLanguage`, `ConsentBarLanguageInput`, `ConsentBarTexts`, `TextKey`.
+TypeScript types are included: `ConsentBarConfig`, `ConsentBarController`, `ConsentBarEvent`, `ConsentBarEventMap`, `ConsentSnapshot`, `ConsentRecord`, `ConsentAction`, `Purpose`, `NoticeDetails`, `LocalizedText`, `LocalizedList`, `ConsentBarLanguage`, `ConsentBarLanguageInput`, `ConsentBarTexts`, `TextKey`.
 
 ## DPDP checklist
 
-This table shows how consentbar can help with some consent requirements of the DPDP Act, 2023 and the DPDP Rules, 2025. It is a starting point, not legal advice. Check your own duties with a lawyer.
+This table shows how consentbar can help with some of the consent rules in the DPDP Act, 2023 and the DPDP Rules, 2025. It is a starting point, not legal advice. Check your own duties with a lawyer.
 
-| What the Act and Rules ask | How consentbar helps |
+| What the law asks | How consentbar helps |
 |---|---|
-| A notice that describes the personal data and the purpose (Section 5, Rule 3) | Each purpose shows a title, a description and `dataItems`. |
-| The notice says how to withdraw consent, how to raise a grievance and how to complain to the Board (Section 5(1), Rule 3) | The panel shows a withdrawal text, your grievance contact and the Board link from `notice`. |
-| The notice and consent request can be read in English or a language of the Eighth Schedule (Sections 5(3) and 6(3)) | English and all 22 Eighth Schedule languages are built in, with a language switcher. |
-| Consent is specific, informed and given by a clear affirmative action (Section 6(1)) | One switch per purpose, all off by default. Nothing is allowed until the user acts. |
-| Contact details of the Data Protection Officer or another person who answers questions (Section 6(3)) | `notice.contactEmail` is shown in the panel. |
-| Withdrawal is as easy as giving consent (Section 6(4), Rule 3) | "Reject all" has the same size and style as "Accept all". The floating button opens the panel in one click. `withdraw()` for your own pages. |
-| Stop processing after withdrawal (Section 6(6)) | The `withdraw` and `change` events, and the `consentbar:change` DOM event, tell your code when to stop. |
-| Be able to prove that notice was given and consent was given (Section 6(10)) | A record for every choice, with notice version, language and time. `recordEndpoint` sends it to your server. |
+| Tell users what data you use and why | Each purpose has a title, a description and a list of data. |
+| Tell users how to withdraw consent, how to complain, and how to reach the Data Protection Board | The panel shows how to withdraw, your complaint contact, and the Board link. |
+| Offer the notice in English or a language of the Eighth Schedule | All 23 languages are included, with a language list. |
+| Consent must be clear and given by the user's own action | One switch per purpose, all off at the start. Nothing is allowed until the user acts. |
+| Give a contact for questions | Your `contactEmail` is shown in the panel. |
+| Withdrawing must be as easy as giving consent | "Reject all" looks the same as "Accept all". The "Privacy choices" button reopens the panel in one click. |
+| Stop using the data after withdrawal | The `withdraw` and `change` events tell your code when to stop. |
+| Be able to prove consent was given | A record for every choice, with time, notice version and language. `recordEndpoint` sends it to your server. |
 
 What consentbar does **not** do:
 
-- It does not make you compliant, and it does not decide which purposes need consent and which are legitimate uses.
-- It does not store records for you unless you set `recordEndpoint` and save them on your server. Records in the browser can be deleted by the user.
-- It does not handle verifiable consent from a parent for children, or from a lawful guardian for a person with disability (Section 9 and the related Rule).
-- It is not a Consent Manager registered with the Data Protection Board under the Rules.
-- It does not stop scripts that already ran, delete cookies that were already set, or handle other rights such as access, correction and erasure.
-- Its translations are not legally reviewed. See [Notes and limitations](#notes-and-limitations).
+- It does not make you legally compliant, and it does not decide which purposes need consent.
+- It does not store records for you. Set `recordEndpoint` and save them on your server.
+- It does not handle consent from parents for children, or from guardians.
+- It is not a "Consent Manager" registered with the Data Protection Board.
+- It does not stop scripts that already ran, delete cookies that were already set, or handle other user rights such as seeing, correcting or deleting their data.
+- Its translations have not been checked by lawyers or native speakers. See [Notes and limitations](#notes-and-limitations).
 
 ## Comparison
 
 | | vanilla-cookieconsent | react-cookie-consent | **consentbar** |
 |---|---|---|---|
 | Works without React | Yes | No | Yes |
-| Zero runtime dependencies | Yes | No | Yes |
+| No other packages needed | Yes | No | Yes |
 | Choice per category or purpose | Yes | No | Yes |
 | Preferences panel | Yes | No | Yes |
 | Reject button | Yes | Yes | Yes |
 | Blocks scripts until consent | Yes | No | Yes |
 | Asks again when the notice changes | Yes | No | Yes |
 | Right-to-left layout | Yes | No | Yes |
-| localStorage instead of a cookie | Yes | No | Yes |
-| Script-tag build, no bundler needed | Yes | No | Yes |
+| Can save the choice in localStorage | Yes | No | Yes |
+| Works with one script tag | Yes | No | Yes |
 | TypeScript types | Yes | Yes | Yes |
-| Built-in texts in Indian languages | No | No | Yes |
-| DPDP notice fields (grievance contact, Board link) | No | No | Yes |
-| Built-in button to reopen preferences | No | No | Yes |
+| Texts in Indian languages included | No | No | Yes |
+| DPDP notice fields (complaint contact, Board link) | No | No | Yes |
+| Built-in button to reopen choices | No | No | Yes |
 | Sends consent records to your server | No | No | Yes |
-| Shadow DOM style isolation | No | No | Yes |
+| Site CSS cannot break it | No | No | Yes |
 
-Checked against vanilla-cookieconsent 3.3.0 and react-cookie-consent 10.0.2. vanilla-cookieconsent supports your own translations and can be told which languages are right to left. Both can send records to a server from your own callback code.
+Checked against vanilla-cookieconsent 3.3.0 and react-cookie-consent 10.0.2. vanilla-cookieconsent lets you add your own translations, including right-to-left ones. With both, you can send records to a server by writing your own code.
 
 ## Migrating from vanilla-cookieconsent
 
@@ -699,10 +737,10 @@ bar.openPreferences()
 | vanilla-cookieconsent | consentbar |
 |---|---|
 | `run(config)` | `createConsentBar(config)` |
-| `categories` | `purposes` (an array, with `title` and `description` on each) |
+| `categories` | `purposes` (a list, each with `title` and `description`) |
 | `readOnly: true` | `required: true` |
 | `revision` | `version` |
-| `language.translations` | Built in. Change texts with `texts`, choose languages with `languages`. |
+| `language.translations` | Included. Change texts with `texts`, pick languages with `languages`. |
 | `cookie.expiresAfterDays` | `expiresAfterDays` |
 | `cookie.useLocalStorage: true` | `storage: 'localStorage'` |
 | `cookie.name` | `cookieName` |
@@ -714,27 +752,27 @@ bar.openPreferences()
 | `<script type="text/plain" data-category="analytics">` | `<script type="text/plain" data-consent="analytics">` |
 | `data-cc="show-preferencesModal"` | `onclick="bar.openPreferences()"` |
 
-consentbar uses its own cookie, so users see the banner once more after you switch. You no longer need the CSS import.
+consentbar saves the choice under its own name, so users see the banner one more time after you switch. You don't need a CSS import.
 
 ## Notes and limitations
 
-- **Translations need review by native speakers.** The texts for the 22 languages were written with care, but no native speaker has reviewed them yet. The texts for Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Santali and Sanskrit are the least certain. Have each language you use reviewed before production, and fix any text with `texts`. Corrections are welcome as issues or pull requests.
-- **Scripts used.** Manipuri uses the Bengali script, Santali uses Ol Chiki, and Kashmiri and Sindhi use the Perso-Arabic script. If your users expect another script (for example Meetei Mayek for Manipuri, or Devanagari for Sindhi), pass your own texts. Some devices have no font for Ol Chiki or for Nastaliq, and show a fallback font.
-- **Your purpose texts are your job.** Titles, descriptions and data items come from your config. Translate them with per-language objects.
-- **Not legal advice.** consentbar helps you meet DPDP consent requirements. It does not make your site compliant by itself.
-- **Records in the browser are not proof.** Users can delete them. Use `recordEndpoint` and keep records on your server.
-- **Scripts that already ran keep running** after consent is withdrawn. Reload the page or use the script's own opt-out.
-- **Scripts added later.** consentbar checks `data-consent` elements on start, when the page finishes loading, and on every change. Elements you add after that are activated at the next change.
-- **One bar per page.** Creating two works, but users would see two banners.
-- **Server-side rendering.** Importing is safe on the server. `createConsentBar()` throws there.
-- **Browser support.** Current versions of Chrome, Edge, Firefox and Safari. It uses Shadow DOM, CSS grid and `:focus-visible`. Without Shadow DOM, it falls back to prefixed `cb-` classes, and your site CSS can then affect it.
+- **Translations need checking.** No native speaker has reviewed the 22 Indian language texts yet. Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Santali and Sanskrit are the least certain. Before going live, ask a native speaker to check each language you use, and fix any text with `texts`. Corrections are welcome as issues or pull requests.
+- **Scripts (writing systems).** Manipuri uses the Bengali script, Santali uses Ol Chiki, and Kashmiri and Sindhi use the Perso-Arabic script. If your users expect a different script, give your own texts. Some phones have no font for Ol Chiki or Nastaliq and show a basic font instead.
+- **Your purpose texts are yours.** consentbar translates its own buttons and labels. You write your purpose titles and descriptions, in each language you need.
+- **Not legal advice.** consentbar helps with the DPDP consent rules. It does not make your site compliant on its own.
+- **Browser records are not proof.** Users can delete them. Use `recordEndpoint` and keep records on your server.
+- **Scripts that already ran keep running** after a user withdraws consent. Reload the page if needed.
+- **Scripts added later.** consentbar checks for `data-consent` scripts when it starts, when the page finishes loading, and on every change. Scripts you add later run at the next change.
+- **Use one bar per page.** Two bars would show two banners.
+- **Server-side rendering.** Importing on the server is fine. Calling `createConsentBar()` on the server throws an error.
+- **Browsers.** Current Chrome, Edge, Firefox and Safari. In very old browsers your site's CSS may change how the bar looks.
 
 ## Requirements
 
-- A browser for the interface. Node.js 20 or newer for importing on the server and for tooling.
-- ESM, CommonJS, and a script-tag build (`dist/consentbar.global.js`).
-- TypeScript types included.
-- Zero dependencies.
+- A web browser to show the bar.
+- Node.js 20 or newer if you import it in server code or build tools.
+- Works with `import`, `require` and a plain `<script>` tag.
+- TypeScript types included. No other packages needed.
 
 ## License
 
