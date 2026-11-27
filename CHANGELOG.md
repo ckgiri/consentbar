@@ -10,6 +10,7 @@ New: read consent on the server. No changes to the banner.
 - The banner and `readConsent()` share the same code for the saved format and for when a choice still counts (notice version, expiry and new purposes), so they always agree.
 - README: React and Next.js users are pointed to the new `react-consent-bar` and `next-consent-bar` packages. New sections: "Read consent on the server" and "Related packages".
 - README: link to the [live demo](https://ckgiri.github.io/consentbar/).
+- `homepage` in `package.json` now points to the live demo, so the npm page links to it. The GitHub link is still under "Repository".
 - Keywords: `react`, `nextjs` and `ssr`.
 
 ## 1.0.0 - 2026-11-27
