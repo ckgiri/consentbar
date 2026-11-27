@@ -6,6 +6,23 @@ A consent banner and preferences panel for India's DPDP Act, with consent per pu
 
 `consentbar` shows a banner that asks users for consent, and a panel where they can choose each purpose one by one. It is built for India's Digital Personal Data Protection (DPDP) Act, 2023 and the DPDP Rules, 2025: consent is asked per purpose, the notice can be shown in English or any of the 22 languages of the Eighth Schedule, and withdrawing consent is as easy as giving it. It also works for GDPR-style cookie consent. It helps you meet DPDP consent requirements, but it does not make your site compliant by itself. This README is not legal advice.
 
+## Screenshots
+
+The banner, with "Accept all", "Reject all" and "Choose" shown as equal buttons:
+
+![consentbar banner in English on a desktop screen](https://raw.githubusercontent.com/ckgiri/consentbar/main/docs/screenshots/banner-english-desktop.png)
+
+The preferences panel, with one switch per purpose, the data each purpose uses and the notice details:
+
+<img src="https://raw.githubusercontent.com/ckgiri/consentbar/main/docs/screenshots/preferences-english-desktop.png" alt="consentbar preferences panel in English" width="480">
+
+On a phone, in Hindi, and in Urdu with the dark theme. Urdu, Kashmiri and Sindhi are shown right to left:
+
+<p>
+  <img src="https://raw.githubusercontent.com/ckgiri/consentbar/main/docs/screenshots/banner-hindi-mobile.png" alt="consentbar banner in Hindi on a phone" width="300">
+  <img src="https://raw.githubusercontent.com/ckgiri/consentbar/main/docs/screenshots/preferences-urdu-dark-mobile.png" alt="consentbar preferences panel in Urdu with the dark theme on a phone" width="300">
+</p>
+
 ## Features
 
 - **Consent per purpose**: one switch per purpose, with a title, a description and the data it uses. Switches start off.
