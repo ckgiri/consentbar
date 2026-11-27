@@ -1,6 +1,6 @@
 {
   "name": "consentbar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Consent banner and preferences panel for India's DPDP Act and GDPR-style consent. Consent per purpose, easy withdrawal, English and the 22 Indian languages. No dependencies.",
   "keywords": [
     "dpdp",
@@ -18,7 +18,10 @@
     "indian-languages",
     "rtl",
     "accessibility",
-    "vanilla-js"
+    "vanilla-js",
+    "react",
+    "nextjs",
+    "ssr"
   ],
   "license": "MIT",
   "author": "CK Giri <ckgdev@gmail.com>",
@@ -57,6 +60,16 @@
       "require": {
         "types": "./dist/core.d.cts",
         "default": "./dist/core.cjs"
+      }
+    },
+    "./server": {
+      "import": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "require": {
+        "types": "./dist/server.d.cts",
+        "default": "./dist/server.cjs"
       }
     },
     "./languages": {

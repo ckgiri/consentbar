@@ -4,6 +4,8 @@ A consent banner for websites in India. Users choose what you may use their data
 
 [![npm version](https://img.shields.io/npm/v/consentbar.svg)](https://www.npmjs.com/package/consentbar) [![bundle size](https://img.shields.io/bundlephobia/minzip/consentbar)](https://bundlephobia.com/package/consentbar) [![license](https://img.shields.io/npm/l/consentbar.svg)](LICENSE)
 
+**[Live demo](https://ckgiri.github.io/consentbar/)**: try the banner, switch between 23 languages and watch the events.
+
 `consentbar` adds two things to your website:
 
 1. A **banner** that asks the user for consent.
@@ -137,6 +139,7 @@ That's it. The banner shows the first time someone visits. After they choose, it
   - [Save consent records on your server](#save-consent-records-on-your-server)
   - [React to changes](#react-to-changes)
   - [Use it with React or Next.js](#use-it-with-react-or-nextjs)
+  - [Read consent on the server](#read-consent-on-the-server)
   - [Use it with WordPress or plain HTML](#use-it-with-wordpress-or-plain-html)
   - [Change the look](#change-the-look)
   - [Use it with crumbjar](#use-it-with-crumbjar)
@@ -146,6 +149,7 @@ That's it. The banner shows the first time someone visits. After they choose, it
 - [Migrating from vanilla-cookieconsent](#migrating-from-vanilla-cookieconsent)
 - [Notes and limitations](#notes-and-limitations)
 - [Requirements](#requirements)
+- [Related packages](#related-packages)
 - [License](#license)
 
 ## Usage
@@ -400,30 +404,65 @@ document.addEventListener('consentbar:change', (event) => {
 
 ### Use it with React or Next.js
 
-Create the bar once, in the browser. In Next.js (App Router), put it in a client component and add that component to your root layout:
+Use the ready-made packages. They are built on consentbar, so you get everything on this page, plus React hooks and components:
 
-```jsx
-'use client'
-import { useEffect } from 'react'
-import { createConsentBar } from 'consentbar'
+| Package | Use it for |
+|---|---|
+| [react-consent-bar](https://www.npmjs.com/package/react-consent-bar) | React apps (Vite, Create React App and others). `useConsent()`, `useHasConsent()`, `<ConsentGate>`, `<PrivacyChoicesButton>`. |
+| [next-consent-bar](https://www.npmjs.com/package/next-consent-bar) | Next.js. Everything in react-consent-bar, plus `<ConsentScript>` (load scripts only after consent) and reading consent on the server, so there is no banner flash. |
 
-export function ConsentBar() {
-  useEffect(() => {
-    const bar = createConsentBar({
-      purposes: [
-        { id: 'essential', title: 'Essential', description: 'Keeps you signed in.', required: true },
-        { id: 'analytics', title: 'Analytics', description: 'Counts visits.' },
-      ],
-      notice: { fiduciaryName: 'Example Pvt Ltd', privacyPolicyUrl: '/privacy', contactEmail: 'grievance@example.in' },
-    })
-    window.consentBar = bar
-    return () => bar.destroy()
-  }, [])
-  return null
+```sh
+npm install react-consent-bar   # React
+npm install next-consent-bar    # Next.js
+```
+
+```tsx
+import { useHasConsent } from 'react-consent-bar'
+
+function AnalyticsStatus() {
+  const allowed = useHasConsent('analytics')
+  return <p>Analytics is {allowed ? 'on' : 'off'}.</p>
 }
 ```
 
-You can import consentbar in server code, but you must call `createConsentBar()` in the browser. On the server it throws an error. Call it inside `useEffect()` in React, or `onMounted()` in Vue.
+Each package's page shows the full setup.
+
+**Vue, Svelte or another framework?** Call `createConsentBar()` once in the browser, for example in `onMounted()` in Vue. You can import consentbar in server code, but calling `createConsentBar()` on the server throws an error.
+
+### Read consent on the server
+
+Your server can check the user's choice before it sends the page. For example, it can leave out a tracking script, or show a video only when it is allowed. Import `readConsent` from `consentbar/server`. It has no browser code, so it works in Node.js, Express, Next.js, Remix, Astro, Nuxt and edge runtimes:
+
+```js
+import { readConsent, hasConsent } from 'consentbar/server'
+
+// Express
+app.get('/', (req, res) => {
+  const consent = readConsent(req, { purposes: config.purposes })
+  if (hasConsent(consent, 'analytics')) {
+    // add the analytics script to the page
+  }
+})
+```
+
+`readConsent()` accepts a `Cookie` header string, a `Request`, a `Headers` object, a Node.js or Express request, or the result of Next.js `await cookies()`.
+
+It uses the same rules as the banner. A choice counts only when its notice `version` matches and it is not older than `expiresAfterDays`. If you added a purpose after the user chose, the choice does not count until they choose again. Pass the same `version`, `expiresAfterDays`, `cookieName` and `purposes` as in your banner config.
+
+The result is plain data, so you can also send it to the browser:
+
+```js
+{
+  decided: true,                     // the user has made a choice that still counts
+  purposes: { essential: true, analytics: true, marketing: false },
+  noticeVersion: '1',
+  timestamp: '2026-11-28T10:15:00.000Z',
+  recordId: '3b1f8c9e-6a2d-4c1e-9b7a-2f0e5d4c3b2a',
+  language: 'hi',
+}
+```
+
+**Note:** this reads the cookie. If you set `storage: 'localStorage'`, the choice stays in the browser and the server cannot read it.
 
 ### Use it with WordPress or plain HTML
 
@@ -448,7 +487,7 @@ Add this to the `<head>` of your site. In WordPress, put it in your theme's `hea
 
 Then block your tracking scripts as shown in [Load scripts only after consent](#load-scripts-only-after-consent).
 
-**Tip:** on a live site, use an exact version in the link, like `consentbar@1.0.0`, so updates never surprise you.
+**Tip:** on a live site, use an exact version in the link, like `consentbar@1.1.0`, so updates never surprise you.
 
 `window.ConsentBar` has `init()`, `createConsentBar()`, `consentChecker()` and `allLanguages`.
 
@@ -617,6 +656,39 @@ function consentChecker(controller: ConsentBarController): (purpose: string) => 
 
 Gives you a function that returns `true` when a purpose is allowed. See [Use it with crumbjar](#use-it-with-crumbjar).
 
+### readConsent(source, options?) (from consentbar/server)
+
+```ts
+import { readConsent, hasConsent } from 'consentbar/server'
+
+function readConsent(source: ConsentSource, options?: ServerConsentOptions): ServerConsent
+function hasConsent(consent: ServerConsent, purposeId: string): boolean
+```
+
+Reads the saved choice from the cookie, on the server. See [Read consent on the server](#read-consent-on-the-server).
+
+`source` can be a `Cookie` header string, a `Request`, a `Headers` object, a Node.js or Express request, or the result of Next.js `await cookies()`. `null` or `undefined` means "no cookie".
+
+| Option | Type | Default | What it does |
+|---|---|---|---|
+| `cookieName` | `string` | `'consentbar'` | Name of the cookie. Use the same value as in your banner config. |
+| `version` | `string \| number` | `'1'` | Your notice version. A choice for another version does not count. |
+| `expiresAfterDays` | `number` | `365` | Days before a choice no longer counts. |
+| `purposes` | `(string \| Purpose)[]` | none | Your purposes. Pass `config.purposes`, or a list of required purpose ids. Required purposes are always `true`. |
+
+The result (`ServerConsent`):
+
+| Field | Type | What it is |
+|---|---|---|
+| `decided` | `boolean` | `true` when there is a choice that still counts. |
+| `purposes` | `Record<string, boolean>` | `true` or `false` for each purpose. |
+| `noticeVersion` | `string` | The version that was checked. |
+| `timestamp` | `string \| null` | When the user chose. |
+| `recordId` | `string \| null` | Id of the record of that choice. |
+| `language` | `string \| null` | The language saved with the choice. |
+
+`hasConsent(consent, id)` returns `true` when that purpose is allowed. Unknown ids return `false`.
+
 ### Languages and texts
 
 Each language can be imported by its code from `consentbar`, from `consentbar/languages`, or on its own from `consentbar/languages/<code>`. `allLanguages` lists all 23.
@@ -773,6 +845,14 @@ consentbar saves the choice under its own name, so users see the banner one more
 - Node.js 20 or newer if you import it in server code or build tools.
 - Works with `import`, `require` and a plain `<script>` tag.
 - TypeScript types included. No other packages needed.
+
+## Related packages
+
+| Package | What it does |
+|---|---|
+| [react-consent-bar](https://www.npmjs.com/package/react-consent-bar) | consentbar for React: hooks and components. |
+| [next-consent-bar](https://www.npmjs.com/package/next-consent-bar) | consentbar for Next.js: React parts, `<ConsentScript>`, and reading consent on the server. |
+| [crumbjar](https://www.npmjs.com/package/crumbjar) | Typed cookies that can wait for consent. See [Use it with crumbjar](#use-it-with-crumbjar). |
 
 ## License
 

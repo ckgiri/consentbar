@@ -2,6 +2,7 @@ import { activateElements } from './gate';
 import { en } from './languages/en';
 import { randomId, sendRecord } from './records';
 import { createStore, type StoredConsent } from './storage';
+import { DAY_MS, isStillValid } from './stored';
 import { STYLES } from './styles';
 import type { ConsentBarLanguage, ConsentBarLanguageInput, ConsentBarTexts } from './texts';
 import type {
@@ -18,7 +19,6 @@ import type {
 } from './types';
 
 const ID_PATTERN = /^[A-Za-z0-9_-]+$/;
-const DAY_MS = 86_400_000;
 
 const ICON_CLOSE =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>';
@@ -178,13 +178,7 @@ export function createController(
   /** Returns the saved choice when it is valid for this notice, otherwise `null`. */
   function readValid(): StoredConsent | null {
     const s = store.read();
-    if (!s) return null;
-    if (s.v !== version) return null;
-    const time = Date.parse(s.t);
-    if (!Number.isFinite(time) || time + expiresAfterDays * DAY_MS < Date.now()) return null;
-    // A purpose that was added later has never been asked: ask again.
-    for (const id of optionalIds) if (!(id in s.p)) return null;
-    return s;
+    return s && isStillValid(s, version, expiresAfterDays, optionalIds) ? s : null;
   }
 
   let stored = readValid();

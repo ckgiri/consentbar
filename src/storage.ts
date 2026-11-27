@@ -1,18 +1,7 @@
 import type { ConsentRecord } from './types';
+import { parseStored, type StoredConsent } from './stored';
 
-/** The saved choice. Short keys keep the cookie small. Internal. */
-export interface StoredConsent {
-  /** Notice version. */
-  v: string;
-  /** Timestamp (ISO). */
-  t: string;
-  /** Purpose values (not required purposes). */
-  p: Record<string, boolean>;
-  /** Language code. */
-  l: string;
-  /** Record id. */
-  id: string;
-}
+export type { StoredConsent } from './stored';
 
 /** Reads and writes the saved choice. Internal. */
 export interface ConsentStore {
@@ -34,30 +23,6 @@ function getLocalStorage(): Storage | null {
     s.setItem(key, '1');
     s.removeItem(key);
     return s;
-  } catch {
-    return null;
-  }
-}
-
-function parseStored(raw: string | null | undefined): StoredConsent | null {
-  if (!raw) return null;
-  try {
-    const value = JSON.parse(raw) as Partial<StoredConsent> | null;
-    if (
-      !value ||
-      typeof value !== 'object' ||
-      typeof value.v !== 'string' ||
-      typeof value.t !== 'string' ||
-      typeof value.id !== 'string' ||
-      typeof value.l !== 'string' ||
-      !value.p ||
-      typeof value.p !== 'object'
-    ) {
-      return null;
-    }
-    const p: Record<string, boolean> = {};
-    for (const [k, v] of Object.entries(value.p)) p[k] = v === true;
-    return { v: value.v, t: value.t, p, l: value.l, id: value.id };
   } catch {
     return null;
   }

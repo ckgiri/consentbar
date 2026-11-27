@@ -10,7 +10,7 @@ const languageEntries = Object.fromEntries(
 
 export default defineConfig([
   {
-    entry: { index: 'src/index.ts', core: 'src/core.ts', ...languageEntries },
+    entry: { index: 'src/index.ts', core: 'src/core.ts', server: 'src/server.ts', ...languageEntries },
     format: ['esm', 'cjs'],
     dts: true,
     clean: true,
