@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About consentbar: a free DPDP consent banner for India</title>
+<meta name="description" content="Why consentbar exists, how it is built and who makes it. A free, open-source consent banner for India's DPDP Act, with 23 languages and no dependencies.">
+<link rel="canonical" href="https://ckgiri.github.io/consentbar/about.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1d4ed8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="consentbar">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="https://ckgiri.github.io/consentbar/about.html">
+<meta property="og:title" content="About consentbar">
+<meta property="og:description" content="Why consentbar exists, how it is built and who makes it. A free, open-source consent banner for India's DPDP Act.">
+<meta property="og:image" content="https://ckgiri.github.io/consentbar/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="consentbar banner with Accept all, Reject all and Choose buttons, under the title: Consent banner for India's DPDP Act">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About consentbar">
+<meta name="twitter:description" content="Why consentbar exists, how it is built and who makes it.">
+<meta name="twitter:image" content="https://ckgiri.github.io/consentbar/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M16 7l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9v-6z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #fafafc;
+  --surface: #ffffff;
+  --surface-2: #f3f4f8;
+  --text: #0f172a;
+  --muted: #4b5567;
+  --border: #e3e6ee;
+  --border-strong: #c9cfdb;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-text: #ffffff;
+  --accent-soft: #e9effd;
+  --ok: #166534;
+  --ok-bg: #dcfce7;
+  --warn: #92400e;
+  --warn-bg: #fef3c7;
+  --off: #475569;
+  --off-bg: #eef1f5;
+  --code-bg: #0d1221;
+  --code-text: #dbe3f1;
+  --code-muted: #8b98b4;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 24px rgba(15, 23, 42, .06);
+  --radius: 14px;
+  --font: "Noto Sans Ol Chiki", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0c11;
+    --surface: #11141b;
+    --surface-2: #171b24;
+    --text: #e8eaf0;
+    --muted: #a3acbb;
+    --border: #232835;
+    --border-strong: #343b4b;
+    --accent: #8ab4ff;
+    --accent-hover: #a8c6ff;
+    --accent-text: #0b1a33;
+    --accent-soft: #152139;
+    --ok: #86efac;
+    --ok-bg: #0f2a1a;
+    --warn: #fcd34d;
+    --warn-bg: #2b2109;
+    --off: #a3acbb;
+    --off-bg: #1b2030;
+    --code-bg: #070a12;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 24px rgba(0, 0, 0, .35);
+  }
+}
+/* Santali (Ol Chiki script): many devices have no font for it. Served from this site,
+   not a font service, so visitors make no third-party request. unicode-range limits it
+   to Ol Chiki letters, so it can go first in the font lists without changing other text. Noto Sans Ol Chiki, SIL OFL 1.1 (fonts/OFL.txt). */
+@font-face {
+  font-family: "Noto Sans Ol Chiki";
+  src: url("fonts/noto-sans-ol-chiki.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+1C50-1C7F;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+code, pre { font-family: var(--mono); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 600px) { .wrap { padding: 0 16px; } }
+
+/* ---------- Navigation ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); text-decoration: none; letter-spacing: -.01em; }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.brand .ver { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; }
+.nav-links { display: flex; gap: 22px; margin-left: auto; align-items: center; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500; }
+.nav-links a:hover { color: var(--text); }
+.nav-links .icon-link { display: inline-flex; align-items: center; gap: 6px; }
+.nav-links svg { width: 18px; height: 18px; }
+@media (max-width: 820px) { .nav-links .hide-sm { display: none; } }
+@media (max-width: 600px) { .nav-links { gap: 16px; } .nav-links .hide-xs, .brand .ver { display: none; } }
+
+/* ---------- Buttons ---------- */
+.btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-size: 15px; font-weight: 600; line-height: 1.2;
+  min-height: 42px; padding: 10px 18px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, transform .05s ease;
+}
+.btn:hover { border-color: var(--muted); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.small { min-height: 36px; padding: 7px 12px; font-size: 14px; border-radius: 8px; }
+.btn.ghost { background: transparent; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; padding: 88px 0 72px; text-align: center; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 44px 44px;
+  mask-image: radial-gradient(70% 60% at 50% 20%, #000 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 20%, #000 30%, transparent 85%);
+  opacity: .9;
+}
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 600; color: var(--accent);
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-radius: 999px; padding: 4px 12px; margin-bottom: 22px;
+}
+.eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.hero h1 { font-size: clamp(36px, 6vw, 62px); line-height: 1.06; letter-spacing: -.035em; margin: 0 auto 18px; max-width: 860px; font-weight: 800; }
+.hero h1 .rotator { display: block; color: var(--accent); min-height: 1.2em; overflow-wrap: anywhere; transition: opacity .35s ease, transform .35s ease; }
+@media (max-width: 600px) { .hero h1 .rotator { min-height: 2.5em; } }
+.hero h1 .rotator.out { opacity: 0; transform: translateY(8px); }
+.rotator-label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .02em; margin: -6px 0 22px; min-height: 1.4em; }
+.hero p.lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 680px; margin: 0 auto 32px; }
+.hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 26px; }
+.install-pill {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: var(--mono); font-size: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 6px 6px 6px 16px; box-shadow: var(--shadow);
+}
+.install-pill .prompt { color: var(--muted); user-select: none; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 36px; margin-top: 44px; color: var(--muted); font-size: 14px; }
+.stats strong { display: block; font-size: 22px; color: var(--text); letter-spacing: -.02em; }
+
+/* ---------- Sections ---------- */
+section.block { padding: 80px 0; border-top: 1px solid var(--border); }
+.section-head { max-width: 720px; margin-bottom: 36px; }
+.section-head .kicker { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.section-head h2 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -.025em; margin: 0 0 12px; }
+.section-head p { color: var(--muted); margin: 0; font-size: 17px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.card-head h3 { margin: 0; font-size: 16px; letter-spacing: -.01em; }
+.card-head .sub { color: var(--muted); font-size: 13px; }
+.card-body { padding: 20px; }
+
+/* ---------- Language wall ---------- */
+.lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.lang-tile {
+  appearance: none; font: inherit; color: inherit; text-align: start; cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px; min-height: 120px;
+  padding: 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.lang-tile:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.lang-tile[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
+.lang-tile .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); direction: ltr; }
+.lang-tile .meta code { font-size: 11px; background: var(--surface-2); border-radius: 4px; padding: 0 5px; }
+.lang-tile .native { font-size: 22px; font-weight: 700; line-height: 1.35; margin-top: 4px; }
+.lang-tile .sample { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.lang-tile .rtl-badge { font-size: 10px; font-weight: 700; letter-spacing: .05em; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 0 5px; }
+.note { font-size: 14px; color: var(--muted); margin-top: 18px; }
+
+/* ---------- Playground ---------- */
+.play-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 940px) { .play-grid { grid-template-columns: minmax(0, 1fr); } }
+.controls { display: grid; gap: 22px; }
+.control-label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 8px; letter-spacing: .01em; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; }
+.seg { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg label { flex: 1; position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; text-align: center; font-size: 14px; font-weight: 600; padding: 7px 6px; border-radius: 7px; color: var(--muted); }
+.seg input:checked + span { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.seg input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 1px; }
+select.input {
+  width: 100%; font: inherit; font-size: 15px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 12px; min-height: 42px;
+}
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.swatch { position: relative; width: 34px; height: 34px; }
+.swatch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.swatch span { display: block; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border-strong); }
+.swatch input:checked + span { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+.swatch input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 4px; }
+.range-row { display: flex; align-items: center; gap: 12px; }
+.range-row input { flex: 1; accent-color: var(--accent); }
+.range-row output { font-family: var(--mono); font-size: 13px; color: var(--muted); min-width: 40px; text-align: end; }
+.action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.action-grid .btn { width: 100%; }
+
+.state-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.state-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.state-row .name { font-weight: 600; }
+.state-row .name code { font-size: 12px; color: var(--muted); margin-left: 6px; font-weight: 500; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.ok { color: var(--ok); background: var(--ok-bg); }
+.pill.off { color: var(--off); background: var(--off-bg); }
+.pill.warn { color: var(--warn); background: var(--warn-bg); }
+.pill.fixed { color: var(--accent); background: var(--accent-soft); }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+.meta-item { font-size: 13px; color: var(--muted); }
+.meta-item b { display: block; font-size: 14px; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.right-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
+.right-col > *, .play-grid > * { min-width: 0; }
+
+.log { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; font-family: var(--mono); font-size: 13px; }
+.log li { display: grid; grid-template-columns: 70px 84px minmax(0, 1fr); gap: 10px; padding: 7px 20px; border-bottom: 1px solid var(--border); align-items: baseline; }
+.log li:last-child { border-bottom: 0; }
+.log time { color: var(--muted); }
+.log .ev { font-weight: 700; }
+.log .ev.consent { color: var(--ok); }
+.log .ev.withdraw { color: var(--warn); }
+.log .ev.change { color: var(--accent); }
+.log .detail { color: var(--text); overflow-wrap: anywhere; }
+.log .empty { display: block; grid-column: 1 / -1; color: var(--muted); font-family: var(--font); padding: 18px 20px; }
+
+/* ---------- Code ---------- */
+.code { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 12px; border: 1px solid color-mix(in srgb, var(--code-bg) 60%, var(--border)); overflow: hidden; }
+.code pre { margin: 0; padding: 18px 20px; overflow: auto; font-size: 13.5px; line-height: 1.65; tab-size: 2; }
+.code .copy {
+  position: absolute; top: 10px; right: 10px;
+  appearance: none; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  color: var(--code-text); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 7px; padding: 5px 10px;
+}
+.code .copy:hover { background: rgba(255, 255, 255, .16); }
+.tok-k { color: #c4a7ff; }
+.tok-s { color: #9fe0b0; }
+.tok-c { color: var(--code-muted); }
+.tok-t { color: #8fc7ff; }
+.tok-a { color: #ffcf8a; }
+
+/* ---------- Blocking ---------- */
+.block-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 980px) { .block-grid { grid-template-columns: minmax(0, 1fr); } }
+.demo-card { display: flex; flex-direction: column; }
+.demo-card .card-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; flex: 1; align-content: start; }
+.demo-card { min-width: 0; }
+.demo-card p { margin: 0; color: var(--muted); font-size: 15px; }
+.stage {
+  position: relative; min-height: 150px; border-radius: 10px; border: 1px dashed var(--border-strong);
+  background: var(--surface-2); display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 16px; overflow: hidden;
+}
+.stage.live { border-style: solid; border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.stage .blocked { display: grid; gap: 10px; justify-items: center; color: var(--muted); font-size: 14px; }
+.stage .blocked svg { width: 28px; height: 28px; }
+.counter { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--text); }
+.counter-label { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.offer { width: 100%; border-radius: 8px; padding: 16px; color: #fff; background: linear-gradient(135deg, #c2410c, #be123c); text-align: start; }
+.offer b { display: block; font-size: 18px; }
+.offer span { font-size: 14px; opacity: .92; }
+.video-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; display: block; background: #000; }
+.stage.has-frame { padding: 0; min-height: 0; border: 0; background: transparent; }
+.stage.has-frame .blocked { position: absolute; inset: 0; z-index: 1; display: grid; align-content: center; background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: 10px; padding: 16px; }
+.stage.has-frame.live .blocked { display: none; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border); }
+.demo-card .code pre { font-size: 12.5px; padding: 14px 16px; }
+.reload-note { display: none; font-size: 13px; color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; }
+.reload-note.show { display: block; }
+
+/* ---------- Features ---------- */
+.feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 900px) { .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .feature-grid { grid-template-columns: minmax(0, 1fr); } }
+.feature { padding: 24px; }
+.feature .icon { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 14px; }
+.feature .icon svg { width: 22px; height: 22px; }
+.feature h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.01em; }
+.feature p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* ---------- Install ---------- */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
+.tab { appearance: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.tab-panel[hidden] { display: none; }
+
+/* ---------- Footer ---------- */
+footer { border-top: 1px solid var(--border); padding: 40px 0 120px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: grid; gap: 14px; }
+footer .links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+footer .links a { color: var(--text); text-decoration: none; font-weight: 600; }
+footer .links a:hover { text-decoration: underline; }
+footer p { margin: 0; max-width: 820px; }
+
+.toast {
+  position: fixed; left: 50%; top: 76px; z-index: 60; transform: translate(-50%, -8px);
+  background: var(--text); color: var(--bg); font-size: 14px; font-weight: 600;
+  border-radius: 999px; padding: 8px 16px; opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+
+<style>
+/* About page */
+.about-hero { padding: 72px 0 40px; }
+.about-hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; letter-spacing: -.03em; margin: 14px 0 16px; max-width: 820px; }
+.about-hero p.lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 720px; margin: 0; }
+.prose { max-width: 760px; }
+.prose p { margin: 0 0 14px; color: var(--text); }
+.prose p.muted, .prose li { color: var(--muted); }
+.prose ul { margin: 0 0 14px; padding-left: 20px; }
+.prose li { margin-bottom: 6px; }
+.prose strong { color: var(--text); }
+.pkg { padding: 22px; text-decoration: none; color: inherit; display: block; transition: border-color .15s ease, transform .15s ease; }
+.pkg:hover { border-color: var(--accent); transform: translateY(-2px); }
+.pkg code { font-size: 15px; font-weight: 700; color: var(--accent); background: none; padding: 0; }
+.pkg p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+.pkg .tag { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 10px; }
+.callout { border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 16px 20px; max-width: 760px; }
+.callout p { margin: 0; }
+.callout p + p { margin-top: 8px; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; max-width: 760px; margin: 0; }
+.facts dt { font-weight: 700; }
+.facts dd { margin: 0; color: var(--muted); }
+@media (max-width: 600px) { .facts { grid-template-columns: 1fr; gap: 2px; } .facts dd { margin-bottom: 10px; } }
+.nav-links a[aria-current="page"] { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="consentbar demo home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M16 7l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9v-6z" fill="none" stroke="var(--accent-text)" stroke-width="2.2" stroke-linejoin="round"/><path d="M12.5 16l2.5 2.5 4.5-5" fill="none" stroke="var(--accent-text)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      consentbar
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./">Demo</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a class="icon-link" href="https://github.com/ckgiri/consentbar" aria-label="consentbar on GitHub">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="hide-xs">GitHub</span>
+      </a>
+      <a class="hide-xs" href="https://www.npmjs.com/package/consentbar">npm</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="about-hero">
+    <div class="wrap">
+      <span class="eyebrow"><span class="dot"></span>About</span>
+      <h1>A free consent banner, made for India</h1>
+      <p class="lead">consentbar helps websites in India ask for consent the way the DPDP Act expects: clearly, purpose by purpose, in the user's own language, with an easy way to change their mind.</p>
+    </div>
+  </section>
+
+  <section class="block" id="why">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Why it exists</div>
+        <h2>India has a new data protection law</h2>
+      </div>
+      <div class="prose">
+        <p>The <strong>Digital Personal Data Protection (DPDP) Act, 2023</strong> and the <strong>DPDP Rules, 2025</strong> change how websites and apps in India may use personal data. Most of the duties for companies start in <strong>2027</strong>.</p>
+        <p>Most consent banners were built for Europe's GDPR and its cookie categories. The DPDP Act asks for some different things:</p>
+        <ul>
+          <li><strong>Consent for each purpose</strong>, such as analytics or marketing, not just "accept cookies".</li>
+          <li><strong>A notice in English or any of the 22 languages</strong> of the Eighth Schedule of the Constitution.</li>
+          <li><strong>Withdrawing consent must be as easy as giving it.</strong></li>
+          <li><strong>Contact details for complaints</strong>, and how to reach the Data Protection Board.</li>
+        </ul>
+        <p>consentbar was built for exactly these needs, and it is free for everyone, from a small shop to a large company.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="family">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">The packages</div>
+        <h2>One banner, for every kind of site</h2>
+        <p>Install only the one that matches your project. The others come with it.</p>
+      </div>
+      <div class="feature-grid">
+        <a class="card pkg" href="https://www.npmjs.com/package/consentbar">
+          <code>consentbar</code>
+          <p>The banner and preferences panel, 23 languages, consent records and script blocking. Also reads consent on the server.</p>
+          <span class="tag">Any website</span>
+        </a>
+        <a class="card pkg" href="https://www.npmjs.com/package/react-consent-bar">
+          <code>react-consent-bar</code>
+          <p>React hooks and components: <code>useConsent()</code>, <code>&lt;ConsentGate&gt;</code> and <code>&lt;PrivacyChoicesButton&gt;</code>.</p>
+          <span class="tag">React</span>
+        </a>
+        <a class="card pkg" href="https://www.npmjs.com/package/next-consent-bar">
+          <code>next-consent-bar</code>
+          <p>Everything for React, plus scripts that load only after consent and no banner flash on the server.</p>
+          <span class="tag">Next.js</span>
+        </a>
+        <a class="card pkg" href="https://www.npmjs.com/package/crumbjar">
+          <code>crumbjar</code>
+          <p>Typed cookies for the browser and the server. It can wait for consent before saving a cookie.</p>
+          <span class="tag">Cookies</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="principles">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">How it is built</div>
+        <h2>Small, private and honest</h2>
+      </div>
+      <div class="feature-grid">
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3>Privacy first</h3>
+          <p>consentbar never sends data anywhere unless you set <code>recordEndpoint</code>. No tracking, no analytics, no outside fonts.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+          <h3>No dependencies</h3>
+          <p>One small package, about 19 KB compressed with all languages. Nothing else to install, update or audit.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></div>
+          <h3>Accessible</h3>
+          <p>Works with a keyboard and screen readers. Colours meet WCAG AA contrast in light and dark mode.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+          <h3>Open source</h3>
+          <p>MIT licensed and free for any project, including commercial ones. The code is on GitHub.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <h3>Honest</h3>
+          <p>It helps you follow the DPDP consent rules. It never claims to make you compliant, and it says clearly what it does not do.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+          <h3>Works everywhere</h3>
+          <p>Plain HTML, WordPress, Vue, Svelte, React and Next.js. Use a script tag or npm.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="translations">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Languages</div>
+        <h2>23 languages, and help is welcome</h2>
+      </div>
+      <div class="prose">
+        <p>consentbar includes English and all 22 languages of the Eighth Schedule. Urdu, Kashmiri and Sindhi are shown right to left.</p>
+        <p>The texts were written with care, but <strong>no native speaker has reviewed them yet</strong>. Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Urdu, Odia and Nepali are in better shape. Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Santali and Sanskrit need the most work.</p>
+        <p>Before you go live, ask a native speaker to check the languages you use. You can change any text with the <code>texts</code> option.</p>
+        <p><strong>Do you speak one of these languages?</strong> A short review helps every website that uses consentbar. <a href="https://github.com/ckgiri/consentbar/issues">Open an issue on GitHub</a> with your corrections.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="maker">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Who makes it</div>
+        <h2>An independent open-source project</h2>
+      </div>
+      <div class="prose">
+        <p>consentbar is made by <strong>CK</strong>, an independent developer who builds small, dependency-free tools for JavaScript and TypeScript. It is not backed by a company and it has no paid plan.</p>
+        <p>Found a bug or have an idea? <a href="https://github.com/ckgiri/consentbar/issues">Open an issue</a>. You can see the other packages on <a href="https://github.com/ckgiri">GitHub</a> and <a href="https://www.npmjs.com/~ckgiri">npm</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="this-site">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">This website</div>
+        <h2>What this site loads</h2>
+        <p>A privacy tool should be clear about its own website.</p>
+      </div>
+      <dl class="facts">
+        <dt>Trackers</dt><dd>None. No analytics and no ads.</dd>
+        <dt>Cookies</dt><dd>One, <code>consentbar_demo</code>, only on the demo page. It holds your demo choices and stays in your browser.</dd>
+        <dt>Local storage</dt><dd>The demo keeps your example consent records in this browser only.</dd>
+        <dt>Outside requests</dt><dd>The demo page loads consentbar from the jsDelivr CDN and asks jsDelivr for the latest version number. This About page loads nothing from outside.</dd>
+        <dt>Fonts</dt><dd>Your device's own fonts. The Santali font is served from this site.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block" id="legal">
+    <div class="wrap">
+      <div class="callout">
+        <p><strong>Not legal advice.</strong> consentbar helps you follow the DPDP consent rules. It does not make your website legally compliant on its own, it does not decide which purposes need consent, and it is not a registered Consent Manager under the Rules.</p>
+        <p>Check your own duties with a lawyer.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="./">Demo</a>
+      <a href="about.html">About</a>
+      <a href="https://github.com/ckgiri/consentbar">GitHub</a>
+      <a href="https://www.npmjs.com/package/consentbar">npm</a>
+      <a href="https://github.com/ckgiri/consentbar#readme">Documentation</a>
+      <a href="https://github.com/ckgiri/consentbar/issues">Report an issue</a>
+    </div>
+    <p>consentbar is free and open source, MIT licensed. This page is not legal advice.</p>
+  </div>
+</footer>
+
+</body>
+</html>
