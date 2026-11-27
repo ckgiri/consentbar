@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>consentbar: consent banner for India's DPDP Act</title>
+<meta name="description" content="Live demo of consentbar, a consent banner and preferences panel for India's DPDP Act. Consent per purpose, easy withdrawal, English and the 22 Indian languages. No dependencies.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="consentbar: consent banner for India's DPDP Act">
+<meta property="og:description" content="Consent per purpose, easy withdrawal, 23 languages, no dependencies. Try it live.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M16 7l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9v-6z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #fafafc;
+  --surface: #ffffff;
+  --surface-2: #f3f4f8;
+  --text: #0f172a;
+  --muted: #4b5567;
+  --border: #e3e6ee;
+  --border-strong: #c9cfdb;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-text: #ffffff;
+  --accent-soft: #e9effd;
+  --ok: #166534;
+  --ok-bg: #dcfce7;
+  --warn: #92400e;
+  --warn-bg: #fef3c7;
+  --off: #475569;
+  --off-bg: #eef1f5;
+  --code-bg: #0d1221;
+  --code-text: #dbe3f1;
+  --code-muted: #8b98b4;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 24px rgba(15, 23, 42, .06);
+  --radius: 14px;
+  --font: "Noto Sans Ol Chiki", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0c11;
+    --surface: #11141b;
+    --surface-2: #171b24;
+    --text: #e8eaf0;
+    --muted: #a3acbb;
+    --border: #232835;
+    --border-strong: #343b4b;
+    --accent: #8ab4ff;
+    --accent-hover: #a8c6ff;
+    --accent-text: #0b1a33;
+    --accent-soft: #152139;
+    --ok: #86efac;
+    --ok-bg: #0f2a1a;
+    --warn: #fcd34d;
+    --warn-bg: #2b2109;
+    --off: #a3acbb;
+    --off-bg: #1b2030;
+    --code-bg: #070a12;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 24px rgba(0, 0, 0, .35);
+  }
+}
+/* Santali (Ol Chiki script): many devices have no font for it. Served from this site,
+   not a font service, so visitors make no third-party request. unicode-range limits it
+   to Ol Chiki letters, so it can go first in the font lists without changing other text. Noto Sans Ol Chiki, SIL OFL 1.1 (fonts/OFL.txt). */
+@font-face {
+  font-family: "Noto Sans Ol Chiki";
+  src: url("fonts/noto-sans-ol-chiki.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+1C50-1C7F;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+code, pre { font-family: var(--mono); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 600px) { .wrap { padding: 0 16px; } }
+
+/* ---------- Navigation ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); text-decoration: none; letter-spacing: -.01em; }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.brand .ver { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; }
+.nav-links { display: flex; gap: 22px; margin-left: auto; align-items: center; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500; }
+.nav-links a:hover { color: var(--text); }
+.nav-links .icon-link { display: inline-flex; align-items: center; gap: 6px; }
+.nav-links svg { width: 18px; height: 18px; }
+@media (max-width: 820px) { .nav-links .hide-sm { display: none; } }
+
+/* ---------- Buttons ---------- */
+.btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-size: 15px; font-weight: 600; line-height: 1.2;
+  min-height: 42px; padding: 10px 18px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, transform .05s ease;
+}
+.btn:hover { border-color: var(--muted); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.small { min-height: 36px; padding: 7px 12px; font-size: 14px; border-radius: 8px; }
+.btn.ghost { background: transparent; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; padding: 88px 0 72px; text-align: center; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 44px 44px;
+  mask-image: radial-gradient(70% 60% at 50% 20%, #000 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 20%, #000 30%, transparent 85%);
+  opacity: .9;
+}
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 600; color: var(--accent);
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-radius: 999px; padding: 4px 12px; margin-bottom: 22px;
+}
+.eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.hero h1 { font-size: clamp(36px, 6vw, 62px); line-height: 1.06; letter-spacing: -.035em; margin: 0 auto 18px; max-width: 860px; font-weight: 800; }
+.hero h1 .rotator { display: block; color: var(--accent); min-height: 1.2em; overflow-wrap: anywhere; transition: opacity .35s ease, transform .35s ease; }
+@media (max-width: 600px) { .hero h1 .rotator { min-height: 2.5em; } }
+.hero h1 .rotator.out { opacity: 0; transform: translateY(8px); }
+.rotator-label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .02em; margin: -6px 0 22px; min-height: 1.4em; }
+.hero p.lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 680px; margin: 0 auto 32px; }
+.hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 26px; }
+.install-pill {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: var(--mono); font-size: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 6px 6px 6px 16px; box-shadow: var(--shadow);
+}
+.install-pill .prompt { color: var(--muted); user-select: none; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 36px; margin-top: 44px; color: var(--muted); font-size: 14px; }
+.stats strong { display: block; font-size: 22px; color: var(--text); letter-spacing: -.02em; }
+
+/* ---------- Sections ---------- */
+section.block { padding: 80px 0; border-top: 1px solid var(--border); }
+.section-head { max-width: 720px; margin-bottom: 36px; }
+.section-head .kicker { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.section-head h2 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -.025em; margin: 0 0 12px; }
+.section-head p { color: var(--muted); margin: 0; font-size: 17px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.card-head h3 { margin: 0; font-size: 16px; letter-spacing: -.01em; }
+.card-head .sub { color: var(--muted); font-size: 13px; }
+.card-body { padding: 20px; }
+
+/* ---------- Language wall ---------- */
+.lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.lang-tile {
+  appearance: none; font: inherit; color: inherit; text-align: start; cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px; min-height: 120px;
+  padding: 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.lang-tile:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.lang-tile[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
+.lang-tile .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); direction: ltr; }
+.lang-tile .meta code { font-size: 11px; background: var(--surface-2); border-radius: 4px; padding: 0 5px; }
+.lang-tile .native { font-size: 22px; font-weight: 700; line-height: 1.35; margin-top: 4px; }
+.lang-tile .sample { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.lang-tile .rtl-badge { font-size: 10px; font-weight: 700; letter-spacing: .05em; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 0 5px; }
+.note { font-size: 14px; color: var(--muted); margin-top: 18px; }
+
+/* ---------- Playground ---------- */
+.play-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 940px) { .play-grid { grid-template-columns: minmax(0, 1fr); } }
+.controls { display: grid; gap: 22px; }
+.control-label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 8px; letter-spacing: .01em; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; }
+.seg { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg label { flex: 1; position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; text-align: center; font-size: 14px; font-weight: 600; padding: 7px 6px; border-radius: 7px; color: var(--muted); }
+.seg input:checked + span { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.seg input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 1px; }
+select.input {
+  width: 100%; font: inherit; font-size: 15px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 12px; min-height: 42px;
+}
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.swatch { position: relative; width: 34px; height: 34px; }
+.swatch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.swatch span { display: block; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border-strong); }
+.swatch input:checked + span { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+.swatch input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 4px; }
+.range-row { display: flex; align-items: center; gap: 12px; }
+.range-row input { flex: 1; accent-color: var(--accent); }
+.range-row output { font-family: var(--mono); font-size: 13px; color: var(--muted); min-width: 40px; text-align: end; }
+.action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.action-grid .btn { width: 100%; }
+
+.state-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.state-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.state-row .name { font-weight: 600; }
+.state-row .name code { font-size: 12px; color: var(--muted); margin-left: 6px; font-weight: 500; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.ok { color: var(--ok); background: var(--ok-bg); }
+.pill.off { color: var(--off); background: var(--off-bg); }
+.pill.warn { color: var(--warn); background: var(--warn-bg); }
+.pill.fixed { color: var(--accent); background: var(--accent-soft); }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+.meta-item { font-size: 13px; color: var(--muted); }
+.meta-item b { display: block; font-size: 14px; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.right-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
+.right-col > *, .play-grid > * { min-width: 0; }
+
+.log { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; font-family: var(--mono); font-size: 13px; }
+.log li { display: grid; grid-template-columns: 70px 84px minmax(0, 1fr); gap: 10px; padding: 7px 20px; border-bottom: 1px solid var(--border); align-items: baseline; }
+.log li:last-child { border-bottom: 0; }
+.log time { color: var(--muted); }
+.log .ev { font-weight: 700; }
+.log .ev.consent { color: var(--ok); }
+.log .ev.withdraw { color: var(--warn); }
+.log .ev.change { color: var(--accent); }
+.log .detail { color: var(--text); overflow-wrap: anywhere; }
+.log .empty { display: block; grid-column: 1 / -1; color: var(--muted); font-family: var(--font); padding: 18px 20px; }
+
+/* ---------- Code ---------- */
+.code { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 12px; border: 1px solid color-mix(in srgb, var(--code-bg) 60%, var(--border)); overflow: hidden; }
+.code pre { margin: 0; padding: 18px 20px; overflow: auto; font-size: 13.5px; line-height: 1.65; tab-size: 2; }
+.code .copy {
+  position: absolute; top: 10px; right: 10px;
+  appearance: none; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  color: var(--code-text); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 7px; padding: 5px 10px;
+}
+.code .copy:hover { background: rgba(255, 255, 255, .16); }
+.tok-k { color: #c4a7ff; }
+.tok-s { color: #9fe0b0; }
+.tok-c { color: var(--code-muted); }
+.tok-t { color: #8fc7ff; }
+.tok-a { color: #ffcf8a; }
+
+/* ---------- Blocking ---------- */
+.block-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 980px) { .block-grid { grid-template-columns: minmax(0, 1fr); } }
+.demo-card { display: flex; flex-direction: column; }
+.demo-card .card-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; flex: 1; align-content: start; }
+.demo-card { min-width: 0; }
+.demo-card p { margin: 0; color: var(--muted); font-size: 15px; }
+.stage {
+  position: relative; min-height: 150px; border-radius: 10px; border: 1px dashed var(--border-strong);
+  background: var(--surface-2); display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 16px; overflow: hidden;
+}
+.stage.live { border-style: solid; border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.stage .blocked { display: grid; gap: 10px; justify-items: center; color: var(--muted); font-size: 14px; }
+.stage .blocked svg { width: 28px; height: 28px; }
+.counter { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--text); }
+.counter-label { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.offer { width: 100%; border-radius: 8px; padding: 16px; color: #fff; background: linear-gradient(135deg, #c2410c, #be123c); text-align: start; }
+.offer b { display: block; font-size: 18px; }
+.offer span { font-size: 14px; opacity: .92; }
+.video-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; display: block; background: #000; }
+.stage.has-frame { padding: 0; min-height: 0; border: 0; background: transparent; }
+.stage.has-frame .blocked { position: absolute; inset: 0; z-index: 1; display: grid; align-content: center; background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: 10px; padding: 16px; }
+.stage.has-frame.live .blocked { display: none; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border); }
+.demo-card .code pre { font-size: 12.5px; padding: 14px 16px; }
+.reload-note { display: none; font-size: 13px; color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; }
+.reload-note.show { display: block; }
+
+/* ---------- Features ---------- */
+.feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 900px) { .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .feature-grid { grid-template-columns: minmax(0, 1fr); } }
+.feature { padding: 24px; }
+.feature .icon { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 14px; }
+.feature .icon svg { width: 22px; height: 22px; }
+.feature h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.01em; }
+.feature p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* ---------- Install ---------- */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
+.tab { appearance: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.tab-panel[hidden] { display: none; }
+
+/* ---------- Footer ---------- */
+footer { border-top: 1px solid var(--border); padding: 40px 0 120px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: grid; gap: 14px; }
+footer .links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+footer .links a { color: var(--text); text-decoration: none; font-weight: 600; }
+footer .links a:hover { text-decoration: underline; }
+footer p { margin: 0; max-width: 820px; }
+
+.toast {
+  position: fixed; left: 50%; top: 76px; z-index: 60; transform: translate(-50%, -8px);
+  background: var(--text); color: var(--bg); font-size: 14px; font-weight: 600;
+  border-radius: 999px; padding: 8px 16px; opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+<script>
+  // Hooks for the blocked demo scripts below. consentbar runs those scripts
+  // only after the user agrees to their purpose, and they call these hooks.
+  window.demoHooks = {
+    started: {},
+    ran: function (purpose) {
+      window.demoHooks.started[purpose] = true;
+      document.dispatchEvent(new CustomEvent('demo:ran', { detail: purpose }));
+    }
+  };
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="consentbar home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M16 7l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9v-6z" fill="none" stroke="var(--accent-text)" stroke-width="2.2" stroke-linejoin="round"/><path d="M12.5 16l2.5 2.5 4.5-5" fill="none" stroke="var(--accent-text)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      consentbar
+      <span class="ver" id="version" hidden></span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a class="hide-sm" href="#languages">Languages</a>
+      <a class="hide-sm" href="#playground">Playground</a>
+      <a class="hide-sm" href="#blocking">Script blocking</a>
+      <a class="hide-sm" href="#install">Install</a>
+      <a class="icon-link" href="https://github.com/ckgiri/consentbar">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <a href="https://www.npmjs.com/package/consentbar">npm</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===================== Hero ===================== -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow"><span class="dot"></span> Made for India's DPDP Act, 2023 and DPDP Rules, 2025</div>
+      <h1>
+        The consent banner for India
+        <span class="rotator" id="rotator" lang="en">Your privacy choices</span>
+      </h1>
+      <span class="rotator-label" id="rotator-label" aria-live="off">&nbsp;</span>
+      <p class="lead">Consent per purpose, withdrawal in one click, and English plus the 22 languages of the Eighth Schedule. No dependencies, and your site's CSS cannot break it.</p>
+      <div class="hero-cta">
+        <button class="btn primary" type="button" data-act="show">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          Show the banner
+        </button>
+        <button class="btn" type="button" data-act="prefs">Open preferences panel</button>
+        <a class="btn ghost" href="#playground">Try the playground</a>
+      </div>
+      <div class="install-pill">
+        <span><span class="prompt">$</span> npm install consentbar</span>
+        <button class="btn small" type="button" data-copy-text="npm install consentbar">Copy</button>
+      </div>
+      <div class="stats">
+        <div><strong>23</strong>languages</div>
+        <div><strong>0</strong>dependencies</div>
+        <div><strong>~19 KB</strong>gzipped, all languages</div>
+        <div><strong>WCAG AA</strong>contrast, keyboard ready</div>
+        <div><strong>MIT</strong>licensed</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Languages ===================== -->
+  <section class="block" id="languages">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">23 languages</div>
+        <h2>Pick a language. The banner switches live.</h2>
+        <p>English and all 22 languages of the Eighth Schedule to the Constitution of India. Urdu, Kashmiri and Sindhi are shown right to left. Users can also switch languages from inside the banner.</p>
+      </div>
+      <div class="lang-grid" id="lang-grid" role="group" aria-label="Interface language"></div>
+      <p class="note">The interface texts come built in. Your purpose names and descriptions are your own: this demo translates them into Hindi only, so other languages show them in English.</p>
+    </div>
+  </section>
+
+  <!-- ===================== Playground ===================== -->
+  <section class="block" id="playground">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Playground</div>
+        <h2>Change the options and watch every event</h2>
+        <p>Each change rebuilds the bar with your options. The panel on the right shows the saved consent and every event, as your code would receive them.</p>
+      </div>
+
+      <div class="play-grid">
+        <div class="card">
+          <div class="card-head"><h3>Options</h3><span class="sub">createConsentBar()</span></div>
+          <div class="card-body controls">
+            <div>
+              <label class="control-label" for="opt-language">language</label>
+              <select class="input" id="opt-language"></select>
+            </div>
+            <fieldset>
+              <legend class="control-label">theme</legend>
+              <div class="seg">
+                <label><input type="radio" name="theme" value="auto" checked><span>Auto</span></label>
+                <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+                <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="control-label">position</legend>
+              <div class="seg">
+                <label><input type="radio" name="position" value="bottom" checked><span>Bottom</span></label>
+                <label><input type="radio" name="position" value="top"><span>Top</span></label>
+                <label><input type="radio" name="position" value="center"><span>Center</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="control-label">floatingButton</legend>
+              <div class="seg">
+                <label><input type="radio" name="floating" value="left" checked><span>Left</span></label>
+                <label><input type="radio" name="floating" value="right"><span>Right</span></label>
+                <label><input type="radio" name="floating" value="off"><span>Off</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="control-label">--consentbar-accent</legend>
+              <div class="swatches" id="swatches"></div>
+            </fieldset>
+            <div>
+              <label class="control-label" for="opt-radius">--consentbar-radius</label>
+              <div class="range-row">
+                <input type="range" id="opt-radius" min="0" max="24" step="1" value="12">
+                <output id="opt-radius-out" for="opt-radius">12px</output>
+              </div>
+            </div>
+            <div>
+              <span class="control-label">Methods</span>
+              <div class="action-grid">
+                <button class="btn small" type="button" data-act="show">show()</button>
+                <button class="btn small" type="button" data-act="prefs">openPreferences()</button>
+                <button class="btn small" type="button" data-act="accept">acceptAll()</button>
+                <button class="btn small" type="button" data-act="reject">rejectAll()</button>
+                <button class="btn small" type="button" data-act="withdraw">withdraw()</button>
+                <button class="btn small" type="button" data-act="reset">reset()</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="card">
+            <div class="card-head"><h3>Current consent</h3><span class="sub">getConsent()</span></div>
+            <div class="card-body">
+              <ul class="state-list" id="state-list"></ul>
+              <div class="meta-grid">
+                <div class="meta-item">Choice made<b id="m-decided">No</b></div>
+                <div class="meta-item">Language<b id="m-language">English</b></div>
+                <div class="meta-item">Notice version<b id="m-version">1</b></div>
+                <div class="meta-item">Saved at<b id="m-time">Not yet</b></div>
+                <div class="meta-item">Record ID<b id="m-record">None</b></div>
+                <div class="meta-item">Records in this browser<b id="m-records">0</b></div>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span class="sub" style="font-size:13px;color:var(--muted)">Each choice is saved as a record you can send to your server.</span>
+              <button class="btn small" type="button" id="export">Download records</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Events</h3><button class="btn small ghost" type="button" id="clear-log">Clear</button></div>
+            <ul class="log" id="log" aria-live="polite"><li><span class="empty">Events appear here. Click a button in the banner to start.</span></li></ul>
+          </div>
+
+          <div>
+            <span class="control-label">Your options as code</span>
+            <div class="code"><button class="copy" type="button" data-copy="snippet">Copy</button><pre><code id="snippet"></code></pre></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Blocking ===================== -->
+  <section class="block" id="blocking">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Script blocking</div>
+        <h2>Nothing runs until the user says yes</h2>
+        <p>Mark a script or iframe with <code>data-consent</code> and consentbar holds it back. It runs as soon as the user allows that purpose, without a page reload. The three boxes below are real blocked elements on this page.</p>
+      </div>
+
+      <div class="block-grid">
+        <article class="card demo-card" data-purpose="analytics">
+          <div class="card-head"><h3>Analytics script</h3><span class="pill off" data-status>Blocked</span></div>
+          <div class="card-body">
+            <p>An inline script that counts visits. It stays as plain text until <b>Analytics</b> is allowed.</p>
+            <div class="stage" data-stage>
+              <div class="blocked" data-blocked>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+                Waiting for consent
+              </div>
+              <div data-live hidden>
+                <div class="counter" id="visit-count">0</div>
+                <div class="counter-label">visits counted by the script</div>
+              </div>
+            </div>
+            <div class="reload-note" data-reload>Consent was withdrawn. A script that has already run keeps running until the page reloads.</div>
+            <div class="code"><pre><code><span class="tok-t">&lt;script</span> <span class="tok-a">type</span>=<span class="tok-s">"text/plain"</span>
+        <span class="tok-a">data-consent</span>=<span class="tok-s">"analytics"</span><span class="tok-t">&gt;</span>
+  countVisits()
+<span class="tok-t">&lt;/script&gt;</span></code></pre></div>
+          </div>
+          <div class="card-foot">
+            <button class="btn small" type="button" data-allow="analytics">Allow analytics</button>
+            <button class="btn small ghost" type="button" data-withdraw="analytics">Withdraw</button>
+          </div>
+        </article>
+
+        <article class="card demo-card" data-purpose="marketing">
+          <div class="card-head"><h3>Marketing script</h3><span class="pill off" data-status>Blocked</span></div>
+          <div class="card-body">
+            <p>A script that shows a personalised offer. It runs only after <b>Marketing</b> is allowed.</p>
+            <div class="stage" data-stage>
+              <div class="blocked" data-blocked>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+                Waiting for consent
+              </div>
+              <div class="offer" data-live hidden>
+                <b>Festive offer: 20% off</b>
+                <span>Picked for you because you looked at running shoes.</span>
+              </div>
+            </div>
+            <div class="reload-note" data-reload>Consent was withdrawn. A script that has already run keeps running until the page reloads.</div>
+            <div class="code"><pre><code><span class="tok-t">&lt;script</span> <span class="tok-a">type</span>=<span class="tok-s">"text/plain"</span>
+        <span class="tok-a">data-consent</span>=<span class="tok-s">"marketing"</span>
+        <span class="tok-a">src</span>=<span class="tok-s">"/js/offers.js"</span><span class="tok-t">&gt;&lt;/script&gt;</span></code></pre></div>
+          </div>
+          <div class="card-foot">
+            <button class="btn small" type="button" data-allow="marketing">Allow marketing</button>
+            <button class="btn small ghost" type="button" data-withdraw="marketing">Withdraw</button>
+          </div>
+        </article>
+
+        <article class="card demo-card" data-purpose="video">
+          <div class="card-head"><h3>Embedded video</h3><span class="pill off" data-status>Blocked</span></div>
+          <div class="card-body">
+            <p>An iframe from another site. Its <code>src</code> is set only after <b>Embedded videos</b> is allowed.</p>
+            <div class="stage has-frame" data-stage>
+              <div class="blocked" data-blocked>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+                Waiting for consent
+              </div>
+              <iframe class="video-frame" id="video-frame" title="Example embedded video" data-consent="video"></iframe>
+            </div>
+            <div class="reload-note" data-reload>Consent was withdrawn. An embed that has already loaded stays until the page reloads.</div>
+            <div class="code"><pre><code><span class="tok-t">&lt;iframe</span> <span class="tok-a">data-consent</span>=<span class="tok-s">"video"</span>
+        <span class="tok-a">data-src</span>=<span class="tok-s">"https://video.example/42"</span><span class="tok-t">&gt;</span>
+<span class="tok-t">&lt;/iframe&gt;</span></code></pre></div>
+          </div>
+          <div class="card-foot">
+            <button class="btn small" type="button" data-allow="video">Allow videos</button>
+            <button class="btn small ghost" type="button" data-withdraw="video">Withdraw</button>
+          </div>
+        </article>
+      </div>
+      <p class="note">After withdrawing, <button class="btn small" type="button" id="reload">reload the page</button> to see the blocked state again.</p>
+    </div>
+  </section>
+
+  <!-- ===================== Features ===================== -->
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Features</div>
+        <h2>Built around the DPDP consent rules</h2>
+        <p>Everything a consent notice needs, in one small package that works with any framework.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3"/></svg></div>
+          <h3>One switch per purpose</h3>
+          <p>Users agree to each purpose separately. All switches start off, and "Reject all" is as easy to click as "Accept all".</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div>
+          <h3>Withdraw at any time</h3>
+          <p>A small "Privacy choices" button stays on the page. One click reopens the panel, so withdrawing is as easy as agreeing.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div>
+          <h3>A record of every choice</h3>
+          <p>Each choice becomes a record with a time, notice version and language. Send records to your server as proof of consent.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div>
+          <h3>Blocks trackers</h3>
+          <p>Scripts and iframes marked with <code>data-consent</code> wait until the user allows their purpose.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M5 9h14M12 9v12M8 21l4-7 4 7"/></svg></div>
+          <h3>Accessible</h3>
+          <p>Keyboard and screen reader support, focus handling in the panel, WCAG AA contrast in light and dark, and right-to-left scripts.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></div>
+          <h3>Works everywhere</h3>
+          <p>Plain HTML, WordPress, React, Next.js and Vue. It draws in a Shadow DOM, so your site's CSS cannot break it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Install ===================== -->
+  <section class="block" id="install">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Install</div>
+        <h2>Add it in a few minutes</h2>
+        <p>Install from npm, or add one script tag if you have no build tools.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Install options">
+        <button class="tab" role="tab" type="button" id="tab-npm" aria-controls="panel-npm" aria-selected="true">npm</button>
+        <button class="tab" role="tab" type="button" id="tab-cdn" aria-controls="panel-cdn" aria-selected="false" tabindex="-1">Script tag</button>
+        <button class="tab" role="tab" type="button" id="tab-react" aria-controls="panel-react" aria-selected="false" tabindex="-1">React and Next.js</button>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-npm" aria-labelledby="tab-npm">
+        <div class="code"><button class="copy" type="button" data-copy="code-npm">Copy</button><pre><code id="code-npm"><span class="tok-c">// npm install consentbar</span>
+<span class="tok-k">import</span> { createConsentBar } <span class="tok-k">from</span> <span class="tok-s">'consentbar'</span>
+
+<span class="tok-k">const</span> bar = createConsentBar({
+  purposes: [
+    { id: <span class="tok-s">'essential'</span>, title: <span class="tok-s">'Essential'</span>, description: <span class="tok-s">'Keeps you signed in and protects your account.'</span>, required: <span class="tok-k">true</span> },
+    { id: <span class="tok-s">'analytics'</span>, title: <span class="tok-s">'Analytics'</span>, description: <span class="tok-s">'Counts visits so we can improve the site.'</span>, dataItems: [<span class="tok-s">'Pages visited'</span>, <span class="tok-s">'Device type'</span>] },
+  ],
+  notice: {
+    fiduciaryName: <span class="tok-s">'Example Pvt Ltd'</span>,
+    privacyPolicyUrl: <span class="tok-s">'https://example.in/privacy'</span>,
+    contactEmail: <span class="tok-s">'grievance@example.in'</span>,
+  },
+})
+
+bar.hasConsent(<span class="tok-s">'analytics'</span>)   <span class="tok-c">// false until the user agrees</span>
+bar.on(<span class="tok-s">'change'</span>, ({ consent }) =&gt; console.log(consent.purposes))</code></pre></div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-cdn" aria-labelledby="tab-cdn" hidden>
+        <div class="code"><button class="copy" type="button" data-copy="code-cdn">Copy</button><pre><code id="code-cdn"><span class="tok-t">&lt;script</span> <span class="tok-a">src</span>=<span class="tok-s">"https://cdn.jsdelivr.net/npm/consentbar@1/dist/consentbar.global.js"</span><span class="tok-t">&gt;&lt;/script&gt;</span>
+<span class="tok-t">&lt;script&gt;</span>
+  <span class="tok-k">const</span> bar = ConsentBar.init({
+    purposes: [
+      { id: <span class="tok-s">'essential'</span>, title: <span class="tok-s">'Essential'</span>, description: <span class="tok-s">'Keeps you signed in.'</span>, required: <span class="tok-k">true</span> },
+      { id: <span class="tok-s">'analytics'</span>, title: <span class="tok-s">'Analytics'</span>, description: <span class="tok-s">'Counts visits.'</span> },
+    ],
+    notice: {
+      fiduciaryName: <span class="tok-s">'Example Pvt Ltd'</span>,
+      privacyPolicyUrl: <span class="tok-s">'/privacy'</span>,
+      contactEmail: <span class="tok-s">'grievance@example.in'</span>,
+    },
+  })
+<span class="tok-t">&lt;/script&gt;</span>
+
+<span class="tok-c">&lt;!-- Block a tracker until the user agrees --&gt;</span>
+<span class="tok-t">&lt;script</span> <span class="tok-a">type</span>=<span class="tok-s">"text/plain"</span> <span class="tok-a">data-consent</span>=<span class="tok-s">"analytics"</span> <span class="tok-a">src</span>=<span class="tok-s">"https://www.googletagmanager.com/gtag/js?id=G-XXXX"</span> <span class="tok-a">async</span><span class="tok-t">&gt;&lt;/script&gt;</span></code></pre></div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-react" aria-labelledby="tab-react" hidden>
+        <div class="code"><button class="copy" type="button" data-copy="code-react">Copy</button><pre><code id="code-react"><span class="tok-s">'use client'</span>
+<span class="tok-k">import</span> { useEffect } <span class="tok-k">from</span> <span class="tok-s">'react'</span>
+<span class="tok-k">import</span> { createConsentBar } <span class="tok-k">from</span> <span class="tok-s">'consentbar'</span>
+
+<span class="tok-k">export function</span> ConsentBar() {
+  useEffect(() =&gt; {
+    <span class="tok-k">const</span> bar = createConsentBar({
+      purposes: [
+        { id: <span class="tok-s">'essential'</span>, title: <span class="tok-s">'Essential'</span>, description: <span class="tok-s">'Keeps you signed in.'</span>, required: <span class="tok-k">true</span> },
+        { id: <span class="tok-s">'analytics'</span>, title: <span class="tok-s">'Analytics'</span>, description: <span class="tok-s">'Counts visits.'</span> },
+      ],
+      notice: { fiduciaryName: <span class="tok-s">'Example Pvt Ltd'</span>, privacyPolicyUrl: <span class="tok-s">'/privacy'</span>, contactEmail: <span class="tok-s">'grievance@example.in'</span> },
+    })
+    window.consentBar = bar
+    <span class="tok-k">return</span> () =&gt; bar.destroy()
+  }, [])
+  <span class="tok-k">return null</span>
+}
+
+<span class="tok-c">// Add &lt;ConsentBar /&gt; to your root layout.</span></code></pre></div>
+      </div>
+
+      <p class="note">The full guide, including consent records, notice versions and the CSS variables, is in the <a href="https://github.com/ckgiri/consentbar#readme">README</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://github.com/ckgiri/consentbar">GitHub</a>
+      <a href="https://www.npmjs.com/package/consentbar">npm</a>
+      <a href="https://github.com/ckgiri/consentbar#readme">Documentation</a>
+      <a href="https://github.com/ckgiri/consentbar/issues">Report an issue</a>
+    </div>
+    <p id="privacy">About this demo: it loads no trackers. The "analytics", "marketing" and "video" elements are harmless examples that run only inside this page. Your choices are saved in this browser only, in a cookie named <code>consentbar_demo</code> and in local storage.</p>
+    <p>consentbar helps you follow the DPDP consent rules. It does not make your website legally compliant on its own. This page is not legal advice. MIT licensed.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Blocked demo scripts. consentbar runs each one after its purpose is allowed. -->
+<script type="text/plain" data-consent="analytics">window.demoHooks.ran('analytics');</script>
+<script type="text/plain" data-consent="marketing">window.demoHooks.ran('marketing');</script>
+
+<script src="https://cdn.jsdelivr.net/npm/consentbar@1/dist/consentbar.global.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------- data
+
+  var PURPOSES = [
+    {
+      id: 'essential',
+      title: { en: 'Essential', hi: 'आवश्यक' },
+      description: { en: 'Keeps you signed in and protects your account.', hi: 'आपको साइन इन रखता है और आपके खाते की सुरक्षा करता है।' },
+      dataItems: { en: ['Session ID'], hi: ['सेशन आईडी'] },
+      required: true
+    },
+    {
+      id: 'analytics',
+      title: { en: 'Analytics', hi: 'विश्लेषण' },
+      description: { en: 'Counts visits so we can improve the site.', hi: 'विज़िट गिनता है ताकि हम साइट को बेहतर बना सकें।' },
+      dataItems: { en: ['Pages visited', 'Device type'], hi: ['देखे गए पेज', 'डिवाइस का प्रकार'] }
+    },
+    {
+      id: 'marketing',
+      title: { en: 'Marketing', hi: 'मार्केटिंग' },
+      description: { en: 'Shows offers based on what you looked at.', hi: 'आपने जो देखा उसके आधार पर ऑफ़र दिखाता है।' },
+      dataItems: { en: ['Products viewed'], hi: ['देखे गए उत्पाद'] }
+    },
+    {
+      id: 'video',
+      title: { en: 'Embedded videos', hi: 'एम्बेड किए गए वीडियो' },
+      description: { en: 'Plays videos from another site inside this page.', hi: 'इस पेज के अंदर दूसरी साइट के वीडियो चलाता है।' },
+      dataItems: { en: ['IP address', 'Device type'], hi: ['आईपी पता', 'डिवाइस का प्रकार'] }
+    }
+  ];
+
+  var NOTICE = {
+    fiduciaryName: 'Example Pvt Ltd (demo)',
+    privacyPolicyUrl: '#privacy',
+    contactEmail: 'grievance@example.in',
+    boardComplaintUrl: 'https://www.dpb.gov.in/'
+  };
+
+  var ACCENTS = [
+    { name: 'Blue (default)', value: '' , swatch: '#1d4ed8' },
+    { name: 'Teal', value: '#0f766e', swatch: '#0f766e' },
+    { name: 'Violet', value: '#6d28d9', swatch: '#6d28d9' },
+    { name: 'Rose', value: '#be123c', swatch: '#be123c' },
+    { name: 'Saffron', value: '#c2410c', swatch: '#c2410c' },
+    { name: 'Graphite', value: '#27272a', swatch: '#27272a' }
+  ];
+
+  var state = { theme: 'auto', position: 'bottom', floating: 'left', accent: '', radius: 12 };
+  var LANGS = ConsentBar.allLanguages;
+  var bar = null;
+  var visitTimer = null;
+  var visits = 0;
+
+  // ---------------------------------------------------------------- helpers
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function langByCode(code) {
+    for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return LANGS[i];
+    return LANGS[0];
+  }
+  function purposeTitle(id) {
+    for (var i = 0; i < PURPOSES.length; i++) if (PURPOSES[i].id === id) return PURPOSES[i].title.en;
+    return id;
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+  function copyText(text) {
+    function done() { toast('Copied to clipboard'); }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = el('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed'); }
+      ta.remove();
+    }
+  }
+
+  // ---------------------------------------------------------------- the bar
+
+  function cssVars() {
+    var vars = {};
+    if (state.accent) {
+      vars['--consentbar-accent'] = state.accent;
+      vars['--consentbar-accent-text'] = '#ffffff';
+    }
+    if (state.radius !== 12) vars['--consentbar-radius'] = state.radius + 'px';
+    return vars;
+  }
+
+  // Santali uses the Ol Chiki script. Many devices have no font for it, so the
+  // page loads one and the banner uses it only while Santali is shown.
+  var OL_CHIKI_FONT = '"Noto Sans Ol Chiki", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif';
+  function applyScriptFont() {
+    var host = document.getElementById('consentbar');
+    if (!host || !bar) return;
+    if (bar.getLanguage() === 'sat') host.style.setProperty('--consentbar-font', OL_CHIKI_FONT);
+    else host.style.removeProperty('--consentbar-font');
+  }
+
+  function build(showAfter) {
+    var language = bar ? bar.getLanguage() : undefined;
+    if (bar) bar.destroy();
+    var config = {
+      purposes: PURPOSES,
+      notice: NOTICE,
+      version: '1',
+      cookieName: 'consentbar_demo',
+      theme: state.theme,
+      position: state.position,
+      floatingButton: state.floating === 'off' ? false : state.floating,
+      cssVars: cssVars()
+    };
+    if (language) config.language = language;
+    bar = ConsentBar.init(config);
+    window.consentBar = bar;
+    wire();
+    bar.on('language', applyScriptFont);
+    applyScriptFont();
+    renderAll();
+    if (showAfter) bar.show();
+  }
+
+  function applyLiveVars() {
+    var host = document.getElementById('consentbar');
+    if (!host) return;
+    ['--consentbar-accent', '--consentbar-accent-text', '--consentbar-radius'].forEach(function (k) { host.style.removeProperty(k); });
+    var vars = cssVars();
+    Object.keys(vars).forEach(function (k) { host.style.setProperty(k, vars[k]); });
+    renderSnippet();
+  }
+
+  function wire() {
+    bar.on('consent', function (d) {
+      var on = [], off = [];
+      Object.keys(d.consent.purposes).forEach(function (id) { (d.consent.purposes[id] ? on : off).push(id); });
+      log('consent', d.record.action + '. Allowed: ' + (on.join(', ') || 'none') + (off.length ? '. Refused: ' + off.join(', ') : ''));
+      renderAll();
+    });
+    bar.on('change', function (d) {
+      log('change', d.changed.length ? 'Changed: ' + d.changed.join(', ') : 'No purpose changed');
+      renderAll();
+      setTimeout(renderBlocking, 0);
+    });
+    bar.on('withdraw', function (d) {
+      log('withdraw', 'Withdrawn: ' + d.purposes.join(', '));
+      renderAll();
+    });
+    bar.on('show', function (d) { log('show', d.view); });
+    bar.on('hide', function (d) { log('hide', d.view); });
+    bar.on('language', function (d) {
+      var l = langByCode(d.language);
+      log('language', l.englishName + ' (' + d.language + ', ' + d.dir + ')');
+      renderAll();
+    });
+  }
+
+  // ---------------------------------------------------------------- rendering
+
+  function renderAll() {
+    renderState();
+    renderLanguageUI();
+    renderBlocking();
+    renderSnippet();
+  }
+
+  function renderState() {
+    var snap = bar.getConsent();
+    var list = $('#state-list');
+    list.textContent = '';
+    PURPOSES.forEach(function (p) {
+      var row = el('li', { 'class': 'state-row' });
+      var name = el('span', { 'class': 'name' }, p.title.en);
+      name.appendChild(el('code', null, p.id));
+      var pill;
+      if (p.required) pill = el('span', { 'class': 'pill fixed' }, 'Always on');
+      else if (snap.purposes[p.id]) pill = el('span', { 'class': 'pill ok' }, 'Allowed');
+      else pill = el('span', { 'class': 'pill off' }, snap.decided ? 'Refused' : 'Not asked yet');
+      row.appendChild(name);
+      row.appendChild(pill);
+      list.appendChild(row);
+    });
+    $('#m-decided').textContent = snap.decided ? 'Yes' : 'No';
+    var l = langByCode(snap.language);
+    $('#m-language').textContent = l.englishName + ' (' + l.code + ')';
+    $('#m-version').textContent = snap.noticeVersion;
+    $('#m-time').textContent = snap.timestamp ? new Date(snap.timestamp).toLocaleString() : 'Not yet';
+    $('#m-record').textContent = snap.recordId ? snap.recordId.slice(0, 8) + '…' : 'None';
+    $('#m-records').textContent = String(bar.getRecords().length);
+  }
+
+  function renderLanguageUI() {
+    var current = bar.getLanguage();
+    $all('.lang-tile').forEach(function (t) { t.setAttribute('aria-pressed', String(t.getAttribute('data-lang') === current)); });
+    $('#opt-language').value = current;
+  }
+
+  function setStage(card, live) {
+    $('[data-stage]', card).classList.toggle('live', live);
+    var blocked = $('[data-blocked]', card);
+    var liveEl = $('[data-live]', card);
+    if (liveEl) {
+      liveEl.hidden = !live;
+      blocked.hidden = live;
+    }
+  }
+
+  function renderBlocking() {
+    if (!bar) return;
+    $all('.demo-card').forEach(function (card) {
+      var id = card.getAttribute('data-purpose');
+      var allowed = bar.hasConsent(id);
+      var started = id === 'video'
+        ? $('#video-frame').hasAttribute('data-consent-activated')
+        : !!window.demoHooks.started[id];
+      var status = $('[data-status]', card);
+      var reload = $('[data-reload]', card);
+      setStage(card, started);
+      if (started && allowed) { status.className = 'pill ok'; status.textContent = 'Running'; }
+      else if (started && !allowed) { status.className = 'pill warn'; status.textContent = 'Withdrawn'; }
+      else { status.className = 'pill off'; status.textContent = 'Blocked'; }
+      reload.classList.toggle('show', started && !allowed);
+      $('[data-allow]', card).disabled = allowed;
+      $('[data-withdraw]', card).disabled = !allowed;
+    });
+  }
+
+  function q(s) { return "'" + s + "'"; }
+  function renderSnippet() {
+    if (!bar) return;
+    var lines = [];
+    lines.push("import { createConsentBar } from 'consentbar'");
+    lines.push('');
+    lines.push('const bar = createConsentBar({');
+    lines.push('  purposes: [ /* your purposes */ ],');
+    lines.push('  notice: { fiduciaryName: ' + q('Example Pvt Ltd') + ', privacyPolicyUrl: ' + q('/privacy') + ', contactEmail: ' + q('grievance@example.in') + ' },');
+    var lang = bar.getLanguage();
+    if (lang !== 'en') lines.push('  language: ' + q(lang) + ',');
+    if (state.theme !== 'auto') lines.push('  theme: ' + q(state.theme) + ',');
+    if (state.position !== 'bottom') lines.push('  position: ' + q(state.position) + ',');
+    if (state.floating === 'off') lines.push('  floatingButton: false,');
+    else if (state.floating !== 'left') lines.push('  floatingButton: ' + q(state.floating) + ',');
+    var vars = cssVars();
+    var keys = Object.keys(vars);
+    if (keys.length) {
+      lines.push('  cssVars: {');
+      keys.forEach(function (k) { lines.push('    ' + q(k) + ': ' + q(vars[k]) + ','); });
+      lines.push('  },');
+    }
+    lines.push('})');
+    var code = lines.join('\n');
+    var target = $('#snippet');
+    target.setAttribute('data-raw', code);
+    // Light syntax colouring: strings, keywords and comments.
+    var html = code
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/('[^']*')/g, '<span class="tok-s">$1</span>')
+      .replace(/(\/\*[^*]*\*\/)/g, '<span class="tok-c">$1</span>')
+      .replace(/\b(import|from|const|false|true)\b/g, '<span class="tok-k">$1</span>');
+    target.innerHTML = html;
+  }
+
+  // ---------------------------------------------------------------- event log
+
+  var logStarted = false;
+  function log(type, detail) {
+    var list = $('#log');
+    if (!logStarted) { list.textContent = ''; logStarted = true; }
+    var li = el('li');
+    var now = new Date();
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    li.appendChild(el('time', null, pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds())));
+    li.appendChild(el('span', { 'class': 'ev ' + type }, type));
+    li.appendChild(el('span', { 'class': 'detail' }, detail));
+    list.insertBefore(li, list.firstChild);
+    while (list.children.length > 40) list.removeChild(list.lastChild);
+  }
+
+  // ---------------------------------------------------------------- setup
+
+  function setupLanguages() {
+    var grid = $('#lang-grid');
+    var select = $('#opt-language');
+    LANGS.forEach(function (l) {
+      var tile = el('button', { 'class': 'lang-tile', type: 'button', 'data-lang': l.code, 'aria-pressed': 'false', lang: l.code, dir: l.dir });
+      var meta = el('span', { 'class': 'meta' });
+      meta.appendChild(el('span', null, l.englishName));
+      var right = el('span');
+      if (l.dir === 'rtl') { right.appendChild(el('span', { 'class': 'rtl-badge' }, 'RTL')); right.appendChild(document.createTextNode(' ')); }
+      right.appendChild(el('code', null, l.code));
+      meta.appendChild(right);
+      tile.appendChild(meta);
+      tile.appendChild(el('span', { 'class': 'native' }, l.name));
+      tile.appendChild(el('span', { 'class': 'sample' }, l.texts.bannerTitle));
+      tile.addEventListener('click', function () {
+        bar.setLanguage(l.code);
+        bar.show();
+      });
+      grid.appendChild(tile);
+
+      var opt = el('option', { value: l.code }, l.name === l.englishName ? l.name : l.englishName + ' · ' + l.name);
+      select.appendChild(opt);
+    });
+    select.addEventListener('change', function () {
+      bar.setLanguage(select.value);
+      bar.show();
+    });
+  }
+
+  function setupRotator() {
+    var rot = $('#rotator');
+    var label = $('#rotator-label');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Only languages whose texts are in better shape. The others still work, but
+    // have not been reviewed yet, so they are not shown in the headline.
+    var ROTATE = ['hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml', 'pa', 'ur', 'or', 'ne'];
+    var others = ROTATE.map(function (code) { return LANGS.filter(function (l) { return l.code === code; })[0]; }).filter(Boolean);
+    var i = 0;
+    function show(l) {
+      rot.textContent = l.texts.bannerTitle;
+      rot.setAttribute('lang', l.code);
+      rot.setAttribute('dir', l.dir);
+      label.textContent = '“Your privacy choices” in ' + l.englishName;
+    }
+    show(others[0]);
+    if (reduce) return;
+    setInterval(function () {
+      rot.classList.add('out');
+      setTimeout(function () {
+        i = (i + 1) % others.length;
+        show(others[i]);
+        rot.classList.remove('out');
+      }, 350);
+    }, 2400);
+  }
+
+  function setupControls() {
+    $all('input[name="theme"]').forEach(function (r) {
+      r.addEventListener('change', function () { state.theme = r.value; build(true); });
+    });
+    $all('input[name="position"]').forEach(function (r) {
+      r.addEventListener('change', function () { state.position = r.value; build(true); });
+    });
+    $all('input[name="floating"]').forEach(function (r) {
+      r.addEventListener('change', function () { state.floating = r.value; build(false); });
+    });
+
+    var sw = $('#swatches');
+    ACCENTS.forEach(function (a, idx) {
+      var label = el('label', { 'class': 'swatch', title: a.name });
+      var input = el('input', { type: 'radio', name: 'accent', value: a.value, 'aria-label': a.name });
+      if (idx === 0) input.checked = true;
+      var dot = el('span');
+      dot.style.background = a.swatch;
+      input.addEventListener('change', function () {
+        state.accent = a.value;
+        applyLiveVars();
+        bar.show();
+      });
+      label.appendChild(input);
+      label.appendChild(dot);
+      sw.appendChild(label);
+    });
+
+    var radius = $('#opt-radius');
+    radius.addEventListener('input', function () {
+      state.radius = Number(radius.value);
+      $('#opt-radius-out').textContent = radius.value + 'px';
+      applyLiveVars();
+    });
+    radius.addEventListener('change', function () { bar.show(); });
+
+    $all('[data-act]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var act = b.getAttribute('data-act');
+        if (act === 'show') bar.show();
+        else if (act === 'prefs') bar.openPreferences();
+        else if (act === 'accept') bar.acceptAll();
+        else if (act === 'reject') bar.rejectAll();
+        else if (act === 'withdraw') bar.withdraw();
+        else if (act === 'reset') { bar.reset(); log('reset', 'Saved choice forgotten. Records are kept.'); renderAll(); }
+      });
+    });
+
+    $all('[data-allow]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var o = {};
+        o[b.getAttribute('data-allow')] = true;
+        bar.update(o);
+      });
+    });
+    $all('[data-withdraw]').forEach(function (b) {
+      b.addEventListener('click', function () { bar.withdraw(b.getAttribute('data-withdraw')); });
+    });
+
+    $('#export').addEventListener('click', function () {
+      var blob = new Blob([bar.exportRecords()], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = el('a', { href: url, download: 'consent-records.json' });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+    $('#clear-log').addEventListener('click', function () {
+      var list = $('#log');
+      list.textContent = '';
+      var li = el('li');
+      li.appendChild(el('span', { 'class': 'empty' }, 'Log cleared.'));
+      list.appendChild(li);
+      logStarted = false;
+    });
+    $('#reload').addEventListener('click', function () { location.reload(); });
+
+    $all('[data-copy]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var target = document.getElementById(b.getAttribute('data-copy'));
+        copyText(target.getAttribute('data-raw') || target.textContent);
+      });
+    });
+    $all('[data-copy-text]').forEach(function (b) {
+      b.addEventListener('click', function () { copyText(b.getAttribute('data-copy-text')); });
+    });
+  }
+
+  function setupTabs() {
+    var tabs = $all('.tab');
+    function select(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(t); });
+      t.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (next) { e.preventDefault(); select(next); next.focus(); }
+      });
+    });
+  }
+
+  function setupDemoScripts() {
+    // The fake video player: a self-contained page, so nothing is loaded from another site.
+    var player = '<!doctype html><html><body style="margin:0;height:100vh;display:grid;place-items:center;' +
+      'background:linear-gradient(135deg,#1e3a8a,#0f172a);font-family:system-ui,sans-serif;color:#fff">' +
+      '<div style="text-align:center"><div style="width:64px;height:64px;margin:0 auto 12px;border-radius:50%;' +
+      'background:rgba(255,255,255,.18);display:grid;place-items:center">' +
+      '<div style="width:0;height:0;border-left:20px solid #fff;border-top:12px solid transparent;' +
+      'border-bottom:12px solid transparent;margin-left:6px"></div></div>' +
+      '<div style="font-weight:700">Example video</div>' +
+      '<div style="font-size:13px;opacity:.75">Loaded after consent</div></div></body></html>';
+    $('#video-frame').setAttribute('data-src', 'data:text/html;charset=utf-8,' + encodeURIComponent(player));
+
+    document.addEventListener('demo:ran', function (e) {
+      if (e.detail === 'analytics' && !visitTimer) {
+        visits = 1;
+        $('#visit-count').textContent = '1';
+        visitTimer = setInterval(function () {
+          visits += 1;
+          $('#visit-count').textContent = String(visits);
+        }, 1500);
+      }
+      renderBlocking();
+    });
+  }
+
+  function loadVersion() {
+    if (!window.fetch) return;
+    fetch('https://data.jsdelivr.com/v1/packages/npm/consentbar/resolved?specifier=1')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.version) {
+          var v = $('#version');
+          v.textContent = 'v' + d.version;
+          v.hidden = false;
+        }
+      })
+      .catch(function () {});
+  }
+
+  setupDemoScripts();
+  setupLanguages();
+  setupRotator();
+  setupControls();
+  setupTabs();
+  build(false);
+  loadVersion();
+})();
+</script>
+</body>
+</html>
