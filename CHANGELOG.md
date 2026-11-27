@@ -2,13 +2,14 @@
 
 All notable changes to this package are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
-## 1.1.0 - Unreleased
+## 1.1.0 - 2026-11-28
 
 New: read consent on the server. No changes to the banner.
 
 - `consentbar/server` with `readConsent(source, options?)` and `hasConsent(consent, id)`. It reads the saved choice from a `Cookie` header string, a `Request`, a `Headers` object, a Node.js or Express request, or Next.js `await cookies()`. It has no browser code, so it works in Node.js, Express, Next.js, Remix, Astro, Nuxt and edge runtimes.
 - The banner and `readConsent()` share the same code for the saved format and for when a choice still counts (notice version, expiry and new purposes), so they always agree.
 - README: React and Next.js users are pointed to the new `react-consent-bar` and `next-consent-bar` packages. New sections: "Read consent on the server" and "Related packages".
+- README: link to the [live demo](https://ckgiri.github.io/consentbar/).
 - Keywords: `react`, `nextjs` and `ssr`.
 
 ## 1.0.0 - 2026-11-27
