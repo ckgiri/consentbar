@@ -487,7 +487,7 @@ Add this to the `<head>` of your site. In WordPress, put it in your theme's `hea
 
 Then block your tracking scripts as shown in [Load scripts only after consent](#load-scripts-only-after-consent).
 
-**Tip:** on a live site, use an exact version in the link, like `consentbar@1.1.0`, so updates never surprise you.
+**Tip:** on a live site, use an exact version in the link, like `consentbar@1.2.0`, so updates never surprise you.
 
 `window.ConsentBar` has `init()`, `createConsentBar()`, `consentChecker()` and `allLanguages`.
 
@@ -848,11 +848,17 @@ consentbar saves the choice under its own name, so users see the banner one more
 
 ## Related packages
 
-| Package | What it does |
+consentbar comes in three packages. Install only the one that matches your project: react-consent-bar already includes consentbar, and next-consent-bar includes both.
+
+| Package | Use it for |
 |---|---|
-| [react-consent-bar](https://www.npmjs.com/package/react-consent-bar) | consentbar for React: hooks and components. |
-| [next-consent-bar](https://www.npmjs.com/package/next-consent-bar) | consentbar for Next.js: React parts, `<ConsentScript>`, and reading consent on the server. |
-| [crumbjar](https://www.npmjs.com/package/crumbjar) | Typed cookies that can wait for consent. See [Use it with crumbjar](#use-it-with-crumbjar). |
+| **[consentbar](https://www.npmjs.com/package/consentbar)** (this package) | Any website: plain HTML, WordPress, PHP, Vue, Svelte and more. The banner itself, plus `consentbar/server` to read consent on any server. |
+| [react-consent-bar](https://www.npmjs.com/package/react-consent-bar) | React apps (Vite, Create React App, Remix): hooks and components such as `useConsent()`, `<ConsentGate>` and `<PrivacyChoicesButton>`. |
+| [next-consent-bar](https://www.npmjs.com/package/next-consent-bar) | Next.js: everything in react-consent-bar, plus `<ConsentScript>` and reading consent on the server, so there is no banner flash. |
+
+Also useful: [crumbjar](https://www.npmjs.com/package/crumbjar), typed cookies that can wait for consent before they are saved.
+
+**[Live demo](https://ckgiri.github.io/consentbar/)** · [About consentbar](https://ckgiri.github.io/consentbar/about.html)
 
 ## License
 

@@ -2,6 +2,12 @@
 
 All notable changes to this package are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.2.0 - Unreleased
+
+Documentation only. No code or behavior changes.
+
+- README: the "Related packages" section now lists all three packages (consentbar, react-consent-bar and next-consent-bar), with links to the live demo and the About page. react-consent-bar and next-consent-bar have the same section, so each one links to the others.
+
 ## 1.1.0 - 2026-11-28
 
 New: read consent on the server. No changes to the banner.

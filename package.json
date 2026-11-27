@@ -1,6 +1,6 @@
 {
   "name": "consentbar",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Consent banner and preferences panel for India's DPDP Act and GDPR-style consent. Consent per purpose, easy withdrawal, English and the 22 Indian languages. No dependencies.",
   "keywords": [
     "dpdp",
